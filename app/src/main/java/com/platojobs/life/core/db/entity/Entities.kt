@@ -1,5 +1,6 @@
 package com.platojobs.life.core.db.entity
 
+import androidx.room.ColumnInfo
 import androidx.room.Entity
 import androidx.room.Index
 import androidx.room.PrimaryKey
@@ -42,12 +43,16 @@ data class OrderEntity(
     val merchantName: String,
     val coverKey: String,
     val itemsJson: String,
+    /** 订单实付金额（已扣除优惠券）。 */
     val totalYuan: Int,
     val status: String,
     val createdAt: Long,
     val contactName: String,
     val contactPhone: String,
-    val note: String
+    val note: String,
+    @ColumnInfo(defaultValue = "''") val couponId: String = "",
+    @ColumnInfo(defaultValue = "''") val couponTitle: String = "",
+    @ColumnInfo(defaultValue = "0") val discountYuan: Int = 0
 )
 
 @Entity(tableName = "messages")
@@ -69,7 +74,11 @@ data class UserCouponEntity(
     val amountYuan: Int,
     val thresholdYuan: Int,
     val expiresAt: Long,
-    val claimedAt: Long
+    val claimedAt: Long,
+    /** 使用时间，0 表示未使用。 */
+    @ColumnInfo(defaultValue = "0") val usedAt: Long = 0L,
+    /** 使用该券的订单编号，取消订单时按此退回。 */
+    @ColumnInfo(defaultValue = "''") val orderId: String = ""
 )
 
 @Entity(tableName = "addresses")

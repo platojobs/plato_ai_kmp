@@ -19,7 +19,9 @@ class CouponRepository(private val couponDao: CouponDao) {
                 amountYuan = entity.amountYuan,
                 thresholdYuan = entity.thresholdYuan,
                 expiresAt = entity.expiresAt,
-                claimedAt = entity.claimedAt
+                claimedAt = entity.claimedAt,
+                usedAt = entity.usedAt,
+                orderId = entity.orderId
             )
         }
     }

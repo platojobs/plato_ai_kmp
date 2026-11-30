@@ -109,8 +109,19 @@ interface CouponDao {
     @Query("SELECT id FROM user_coupons")
     suspend fun claimedIds(): List<String>
 
+    @Query("SELECT * FROM user_coupons WHERE id = :id")
+    suspend fun getById(id: String): UserCouponEntity?
+
     @Insert(onConflict = OnConflictStrategy.IGNORE)
     suspend fun claim(coupon: UserCouponEntity)
+
+    /** 仅当券仍未使用时占用，返回受影响行数，用于防并发重复使用。 */
+    @Query("UPDATE user_coupons SET usedAt = :now, orderId = :orderId WHERE id = :id AND usedAt = 0")
+    suspend fun markUsed(id: String, now: Long, orderId: String): Int
+
+    /** 取消订单时退回该订单占用的优惠券。 */
+    @Query("UPDATE user_coupons SET usedAt = 0, orderId = '' WHERE orderId = :orderId")
+    suspend fun releaseByOrder(orderId: String)
 
     @Query("SELECT COUNT(*) FROM user_coupons")
     fun observeCount(): Flow<Int>

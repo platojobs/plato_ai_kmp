@@ -285,28 +285,63 @@ class OrderDetailActivity : AppCompatActivity() {
 
         inner.addView(divider(dp(12), dp(12)))
 
-        val totalRow = LinearLayout(this).apply {
+        if (order.discountYuan > 0) {
+            inner.addView(
+                amountRow(
+                    getString(R.string.order_detail_subtotal),
+                    Formatters.money(order.subtotalYuan),
+                    muted,
+                    emphasize = false
+                )
+            )
+            inner.addView(
+                amountRow(
+                    getString(R.string.order_detail_discount),
+                    "-" + Formatters.money(order.discountYuan),
+                    primary,
+                    emphasize = false
+                )
+            )
+        }
+        inner.addView(
+            amountRow(
+                getString(R.string.order_detail_amount),
+                Formatters.money(order.totalYuan),
+                primary,
+                emphasize = true
+            )
+        )
+
+        card.addView(inner)
+        return card
+    }
+
+    private fun amountRow(
+        label: String,
+        value: String,
+        valueColor: Int,
+        emphasize: Boolean
+    ): View {
+        val row = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
+            setPadding(0, dp(6), 0, dp(6))
         }
-        val totalLabel = TextView(this).apply {
-            text = getString(R.string.order_detail_amount)
+        val labelView = TextView(this).apply {
+            text = label
             setTextColor(muted)
             textSize = 13f
             layoutParams = LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f)
         }
-        val totalValue = TextView(this).apply {
-            text = Formatters.money(order.totalYuan)
-            setTextColor(primary)
-            textSize = 18f
-            setTypeface(typeface, Typeface.BOLD)
+        val valueView = TextView(this).apply {
+            text = value
+            setTextColor(valueColor)
+            textSize = if (emphasize) 18f else 14f
+            if (emphasize) setTypeface(typeface, Typeface.BOLD)
         }
-        totalRow.addView(totalLabel)
-        totalRow.addView(totalValue)
-        inner.addView(totalRow)
-
-        card.addView(inner)
-        return card
+        row.addView(labelView)
+        row.addView(valueView)
+        return row
     }
 
     private fun infoCard(order: Order): View {
@@ -324,6 +359,9 @@ class OrderDetailActivity : AppCompatActivity() {
             )
         )
         inner.addView(infoRow(getString(R.string.order_detail_pay_method), getString(R.string.order_detail_online_pay)))
+        if (order.discountYuan > 0) {
+            inner.addView(infoRow(getString(R.string.order_detail_coupon), order.couponTitle))
+        }
         inner.addView(infoRow(getString(R.string.order_detail_remark), order.note.ifBlank { "-" }))
         card.addView(inner)
         return card

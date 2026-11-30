@@ -46,7 +46,7 @@ class AppContainer(context: Context) {
 
     val profileRepository = ProfileRepository(appContext, moshi)
     val merchantRepository = MerchantRepository(database.merchantDao(), mapper)
-    val orderRepository = OrderRepository(database.orderDao(), mapper)
+    val orderRepository = OrderRepository(database, mapper)
     val messageRepository = MessageRepository(database.messageDao(), mapper)
     val couponRepository = CouponRepository(database.couponDao())
     val addressRepository = AddressRepository(database.addressDao(), mapper)

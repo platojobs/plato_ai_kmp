@@ -4,6 +4,8 @@ import android.content.Context
 import androidx.room.Database
 import androidx.room.Room
 import androidx.room.RoomDatabase
+import androidx.room.migration.Migration
+import androidx.sqlite.db.SupportSQLiteDatabase
 import com.platojobs.life.core.db.dao.AddressDao
 import com.platojobs.life.core.db.dao.ContentCacheDao
 import com.platojobs.life.core.db.dao.CouponDao
@@ -26,7 +28,7 @@ import com.platojobs.life.core.db.entity.UserCouponEntity
         AddressEntity::class,
         ContentCacheEntity::class
     ],
-    version = 1,
+    version = 2,
     exportSchema = true
 )
 abstract class AppDatabase : RoomDatabase() {
@@ -38,7 +40,20 @@ abstract class AppDatabase : RoomDatabase() {
     abstract fun contentCacheDao(): ContentCacheDao
 
     companion object {
+        /** 订单增加优惠券字段；用户券增加使用状态。 */
+        private val MIGRATION_1_2 = object : Migration(1, 2) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL("ALTER TABLE orders ADD COLUMN couponId TEXT NOT NULL DEFAULT ''")
+                db.execSQL("ALTER TABLE orders ADD COLUMN couponTitle TEXT NOT NULL DEFAULT ''")
+                db.execSQL("ALTER TABLE orders ADD COLUMN discountYuan INTEGER NOT NULL DEFAULT 0")
+                db.execSQL("ALTER TABLE user_coupons ADD COLUMN usedAt INTEGER NOT NULL DEFAULT 0")
+                db.execSQL("ALTER TABLE user_coupons ADD COLUMN orderId TEXT NOT NULL DEFAULT ''")
+            }
+        }
+
         fun build(context: Context): AppDatabase =
-            Room.databaseBuilder(context, AppDatabase::class.java, "life.db").build()
+            Room.databaseBuilder(context, AppDatabase::class.java, "life.db")
+                .addMigrations(MIGRATION_1_2)
+                .build()
     }
 }

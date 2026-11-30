@@ -22,14 +22,15 @@ class CouponsAdapter(
         val coupon = getItem(position)
         holder.bind(coupon)
         holder.binding.root.setOnClickListener {
-            if (coupon.expiresAt > System.currentTimeMillis()) onUse(coupon)
+            if (!coupon.isUsed && !coupon.isExpired()) onUse(coupon)
         }
     }
 
     class VH(val binding: ItemCouponBinding) : RecyclerView.ViewHolder(binding.root) {
         fun bind(coupon: UserCoupon) {
             val context = binding.root.context
-            val expired = coupon.expiresAt <= System.currentTimeMillis()
+            val expired = !coupon.isUsed && coupon.isExpired()
+            val inactive = coupon.isUsed || expired
             binding.tvAmount.text = context.getString(
                 R.string.common_yuan,
                 coupon.amountYuan.toString()
@@ -45,12 +46,16 @@ class CouponsAdapter(
                 Formatters.couponDate(coupon.expiresAt)
             )
             binding.tvState.text = context.getString(
-                if (expired) R.string.coupons_expired else R.string.coupons_use
+                when {
+                    coupon.isUsed -> R.string.coupons_used
+                    expired -> R.string.coupons_expired
+                    else -> R.string.coupons_use
+                }
             )
-            val color = if (expired) R.color.on_surface_muted else R.color.primary
+            val color = if (inactive) R.color.on_surface_muted else R.color.primary
             binding.tvState.setTextColor(ContextCompat.getColor(context, color))
-            binding.tvAmount.alpha = if (expired) 0.5f else 1f
-            binding.tvMerchant.alpha = if (expired) 0.6f else 1f
+            binding.tvAmount.alpha = if (inactive) 0.5f else 1f
+            binding.tvMerchant.alpha = if (inactive) 0.6f else 1f
         }
     }
 

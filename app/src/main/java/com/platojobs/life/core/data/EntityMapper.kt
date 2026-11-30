@@ -111,7 +111,10 @@ class EntityMapper(private val moshi: Moshi) {
         createdAt = entity.createdAt,
         contactName = entity.contactName,
         contactPhone = entity.contactPhone,
-        note = entity.note
+        note = entity.note,
+        couponId = entity.couponId,
+        couponTitle = entity.couponTitle,
+        discountYuan = entity.discountYuan
     )
 
     fun orderItemsToJson(items: List<OrderItem>): String = orderItemAdapter.toJson(items)

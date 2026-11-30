@@ -7,6 +7,11 @@ import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import android.widget.LinearLayout
+import android.widget.RadioButton
+import android.widget.RadioGroup
+import android.widget.ScrollView
+import android.widget.TextView
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.viewModels
 import androidx.appcompat.app.AppCompatActivity
@@ -21,6 +26,7 @@ import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.platojobs.life.R
 import com.platojobs.life.core.di.appContainer
 import com.platojobs.life.core.model.Merchant
+import com.platojobs.life.core.model.UserCoupon
 import com.platojobs.life.core.ui.applySystemBarPadding
 import com.platojobs.life.core.ui.loadCover
 import com.platojobs.life.core.ui.toast
@@ -179,32 +185,170 @@ class MerchantDetailActivity : AppCompatActivity() {
             toast(getString(R.string.merchant_select_hint))
             return
         }
+        val subtotal = state.totalYuan
+        val usableCoupons = state.usableCoupons()
+        var selectedCoupon: UserCoupon? = null
+
+        val onSurface = ContextCompat.getColor(this, R.color.on_surface)
+        val muted = ContextCompat.getColor(this, R.color.on_surface_variant)
+        val dialogContent = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(dp(20), dp(4), dp(20), 0)
+        }
+
         val summary = merchant.services
             .filter { (state.cart[it.id] ?: 0) > 0 }
             .joinToString("\n") { service ->
-                "${service.name} ×${state.cart[service.id]}    ${Formatters.money(service.priceYuan * (state.cart[service.id] ?: 0))}"
+                val quantity = state.cart[service.id] ?: 0
+                "${service.name} ×$quantity    ${Formatters.money(service.priceYuan * quantity)}"
             }
+        dialogContent.addView(
+            TextView(this).apply {
+                text = summary
+                setTextColor(onSurface)
+                textSize = 14f
+                setLineSpacing(dp(4).toFloat(), 1f)
+            }
+        )
+
+        val discountValue = TextView(this).apply {
+            setTextColor(ContextCompat.getColor(this@MerchantDetailActivity, R.color.primary))
+            textSize = 14f
+            setTypeface(typeface, android.graphics.Typeface.BOLD)
+        }
+        val discountRow = amountRow(getString(R.string.merchant_discount), discountValue)
+        val payableValue = TextView(this).apply {
+            setTextColor(ContextCompat.getColor(this@MerchantDetailActivity, R.color.primary))
+            textSize = 20f
+            setTypeface(typeface, android.graphics.Typeface.BOLD)
+        }
+        val payableRow = amountRow(getString(R.string.merchant_payable), payableValue)
+
+        fun refreshTotals() {
+            val discount = selectedCoupon?.discountFor(subtotal) ?: 0
+            discountValue.text = "-" + Formatters.money(discount)
+            discountRow.visibility = if (discount > 0) View.VISIBLE else View.GONE
+            payableValue.text = Formatters.money(subtotal - discount)
+        }
+
+        if (usableCoupons.isNotEmpty()) {
+            dialogContent.addView(dialogDivider())
+            dialogContent.addView(
+                TextView(this).apply {
+                    text = getString(R.string.merchant_coupon_select)
+                    setTextColor(onSurface)
+                    textSize = 14f
+                    setTypeface(typeface, android.graphics.Typeface.BOLD)
+                    setPadding(0, dp(12), 0, dp(2))
+                }
+            )
+            val group = RadioGroup(this).apply {
+                orientation = LinearLayout.VERTICAL
+            }
+            val none = RadioButton(this).apply {
+                id = View.generateViewId()
+                text = getString(R.string.merchant_coupon_none)
+                setTextColor(muted)
+                isChecked = true
+            }
+            group.addView(none)
+            usableCoupons.forEach { coupon ->
+                group.addView(
+                    RadioButton(this).apply {
+                        id = View.generateViewId()
+                        text = getString(
+                            R.string.merchant_coupon_option,
+                            coupon.title,
+                            coupon.amountYuan
+                        )
+                        setTextColor(onSurface)
+                        tag = coupon
+                    }
+                )
+            }
+            group.setOnCheckedChangeListener { radioGroup, checkedId ->
+                selectedCoupon = radioGroup.findViewById<RadioButton>(checkedId)?.tag as? UserCoupon
+                refreshTotals()
+            }
+            dialogContent.addView(group)
+        }
+
+        dialogContent.addView(dialogDivider())
+        dialogContent.addView(
+            amountRow(getString(R.string.merchant_subtotal), moneyText(Formatters.money(subtotal), muted))
+        )
+        dialogContent.addView(discountRow)
+        dialogContent.addView(payableRow)
+        dialogContent.addView(
+            TextView(this).apply {
+                text = getString(R.string.merchant_checkout_hint)
+                setTextColor(muted)
+                textSize = 12f
+                setPadding(0, dp(10), 0, dp(4))
+            }
+        )
+        refreshTotals()
+
+        val scroll = ScrollView(this).apply { addView(dialogContent) }
+
         MaterialAlertDialogBuilder(this)
             .setTitle(merchant.name)
-            .setMessage("$summary\n\n合计 ${Formatters.money(state.totalYuan)}\n到店出示订单编号即可核销")
+            .setView(scroll)
             .setNegativeButton(R.string.common_cancel, null)
-            .setPositiveButton(R.string.merchant_checkout) { _, _ -> submitOrder() }
+            .setPositiveButton(R.string.merchant_checkout) { _, _ -> submitOrder(selectedCoupon) }
             .show()
     }
 
-    private fun submitOrder() {
+    private fun amountRow(label: String, valueView: TextView): LinearLayout =
+        LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = android.view.Gravity.CENTER_VERTICAL
+            setPadding(0, dp(10), 0, dp(10))
+            addView(
+                TextView(this@MerchantDetailActivity).apply {
+                    text = label
+                    setTextColor(ContextCompat.getColor(this@MerchantDetailActivity, R.color.on_surface_variant))
+                    textSize = 14f
+                    layoutParams = LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f)
+                }
+            )
+            addView(valueView)
+        }
+
+    private fun moneyText(text: String, color: Int): TextView = TextView(this).apply {
+        this.text = text
+        setTextColor(color)
+        textSize = 14f
+    }
+
+    private fun dialogDivider(): View = View(this).apply {
+        setBackgroundColor(ContextCompat.getColor(this@MerchantDetailActivity, R.color.divider))
+        layoutParams = LinearLayout.LayoutParams(
+            ViewGroup.LayoutParams.MATCH_PARENT, dp(1)
+        ).apply { topMargin = dp(12) }
+    }
+
+    private fun dp(value: Int): Int = (value * resources.displayMetrics.density).toInt()
+
+    private fun submitOrder(coupon: UserCoupon?) {
         lifecycleScope.launch {
             val nickname = appContainer.profileRepository.nickname.first()
-            val order = viewModel.createOrder(
-                contactName = nickname,
-                contactPhone = "",
-                note = getString(R.string.order_detail_remark_value)
-            )
+            val order = try {
+                viewModel.createOrder(
+                    contactName = nickname,
+                    contactPhone = "",
+                    note = getString(R.string.order_detail_remark_value),
+                    coupon = coupon
+                )
+            } catch (e: IllegalStateException) {
+                toast(getString(R.string.merchant_coupon_unavailable))
+                return@launch
+            }
             if (order == null) {
                 toast(getString(R.string.merchant_select_hint))
                 return@launch
             }
-            toast("下单成功，请完成支付")
+            toast(getString(R.string.merchant_order_submitted))
             OrderDetailActivity.start(this@MerchantDetailActivity, order.id)
             finish()
         }

@@ -86,8 +86,25 @@ data class UserCoupon(
     val amountYuan: Int,
     val thresholdYuan: Int,
     val expiresAt: Long,
-    val claimedAt: Long
-)
+    val claimedAt: Long,
+    val usedAt: Long = 0L,
+    val orderId: String = ""
+) {
+    val isUsed: Boolean get() = usedAt > 0L
+
+    fun isExpired(now: Long = System.currentTimeMillis()): Boolean = expiresAt <= now
+
+    /** 是否可用于该商家、该小计金额的订单。 */
+    fun isUsableFor(
+        merchantId: String,
+        subtotalYuan: Int,
+        now: Long = System.currentTimeMillis()
+    ): Boolean = !isUsed && !isExpired(now) &&
+        this.merchantId == merchantId && subtotalYuan >= thresholdYuan
+
+    /** 本券能抵扣的金额，最多抵扣到 0 元。 */
+    fun discountFor(subtotalYuan: Int): Int = amountYuan.coerceAtMost(subtotalYuan)
+}
 
 data class Address(
     val id: Long,
@@ -111,14 +128,21 @@ data class Order(
     val merchantName: String,
     val coverKey: String,
     val items: List<OrderItem>,
+    /** 实付金额（已扣除优惠券）。 */
     val totalYuan: Int,
     val status: String,
     val createdAt: Long,
     val contactName: String,
     val contactPhone: String,
-    val note: String
+    val note: String,
+    val couponId: String = "",
+    val couponTitle: String = "",
+    val discountYuan: Int = 0
 ) {
     val itemCount: Int get() = items.sumOf { it.quantity }
+
+    /** 优惠前金额。 */
+    val subtotalYuan: Int get() = totalYuan + discountYuan
 }
 
 data class OrderItem(

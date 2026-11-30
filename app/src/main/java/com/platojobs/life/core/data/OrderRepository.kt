@@ -1,11 +1,13 @@
 package com.platojobs.life.core.data
 
-import com.platojobs.life.core.db.dao.OrderDao
+import androidx.room.withTransaction
+import com.platojobs.life.core.db.AppDatabase
 import com.platojobs.life.core.db.entity.OrderEntity
 import com.platojobs.life.core.model.Merchant
 import com.platojobs.life.core.model.Order
 import com.platojobs.life.core.model.OrderItem
 import com.platojobs.life.core.model.OrderStatus
+import com.platojobs.life.core.model.UserCoupon
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 import java.text.SimpleDateFormat
@@ -14,9 +16,12 @@ import java.util.Locale
 import kotlin.random.Random
 
 class OrderRepository(
-    private val orderDao: OrderDao,
+    private val database: AppDatabase,
     private val mapper: EntityMapper
 ) {
+    private val orderDao = database.orderDao()
+    private val couponDao = database.couponDao()
+
     fun observeOrders(): Flow<List<Order>> =
         orderDao.observeAll().map { list -> list.map(mapper::orderEntityToModel) }
 
@@ -32,28 +37,50 @@ class OrderRepository(
         items: List<OrderItem>,
         contactName: String,
         contactPhone: String,
-        note: String
+        note: String,
+        coupon: UserCoupon? = null
     ): Order {
         val now = System.currentTimeMillis()
+        val subtotal = items.sumOf { it.priceYuan * it.quantity }
+        val usableCoupon = coupon?.takeIf { it.isUsableFor(merchant.id, subtotal, now) }
+        if (coupon != null && usableCoupon == null) {
+            throw IllegalStateException("优惠券已不可用")
+        }
+        val discount = usableCoupon?.discountFor(subtotal) ?: 0
         val order = OrderEntity(
             id = buildOrderId(now),
             merchantId = merchant.id,
             merchantName = merchant.name,
             coverKey = merchant.coverKey,
             itemsJson = mapper.orderItemsToJson(items),
-            totalYuan = items.sumOf { it.priceYuan * it.quantity },
+            totalYuan = subtotal - discount,
             status = OrderStatus.PENDING,
             createdAt = now,
             contactName = contactName,
             contactPhone = contactPhone,
-            note = note
+            note = note,
+            couponId = usableCoupon?.id.orEmpty(),
+            couponTitle = usableCoupon?.title.orEmpty(),
+            discountYuan = discount
         )
-        orderDao.upsert(order)
+        database.withTransaction {
+            orderDao.upsert(order)
+            if (usableCoupon != null) {
+                val rows = couponDao.markUsed(usableCoupon.id, now, order.id)
+                check(rows == 1) { "优惠券已不可用" }
+            }
+        }
         return mapper.orderEntityToModel(order)
     }
 
     suspend fun updateStatus(id: String, status: String) {
-        orderDao.updateStatus(id, status)
+        database.withTransaction {
+            orderDao.updateStatus(id, status)
+            // 未支付的订单取消后，把占用的优惠券退回，避免用户损失。
+            if (status == OrderStatus.CANCELED) {
+                couponDao.releaseByOrder(id)
+            }
+        }
     }
 
     private fun buildOrderId(now: Long): String {
