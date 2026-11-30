@@ -24,7 +24,7 @@ android {
         buildConfigField(
             "String",
             "API_BASE_URL",
-            "\"https://raw.githubusercontent.com/platojobs/plato_ai_kmp/main/\""
+            "\"https://raw.githubusercontent.com/platojobs/shiguang-life/main/\""
         )
     }
 

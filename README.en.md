@@ -1,4 +1,4 @@
-# Shiguang Life（拾光生活 / plato_ai_kmp）
+# Shiguang Life（拾光生活 / shiguang-life）
 
 [简体中文](README.md) | English
 
@@ -98,7 +98,7 @@ app/src/main/
 
 ## Data source and offline behavior
 
-- Remote seed endpoint: `GET https://raw.githubusercontent.com/platojobs/plato_ai_kmp/main/data/home.json`, built from `BuildConfig.API_BASE_URL` plus Retrofit's `data/home.json` path.
+- Remote seed endpoint: `GET https://raw.githubusercontent.com/platojobs/shiguang-life/main/data/home.json`, built from `BuildConfig.API_BASE_URL` plus Retrofit's `data/home.json` path.
 - `SeedRepository.ensureSeeded()` decision order:
   1. Privacy accepted and network available: request the remote endpoint with a 12-second timeout; on success write to Room.
   2. Remote failure with existing merchant data: keep the local cache and return the failure reason without overwriting it.

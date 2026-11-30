@@ -1,4 +1,4 @@
-# 拾光生活（plato_ai_kmp）
+# 拾光生活（shiguang-life）
 
 简体中文 | [English](README.en.md)
 
@@ -98,7 +98,7 @@ app/src/main/
 
 ## 数据来源与离线策略
 
-- 远端种子接口：`GET https://raw.githubusercontent.com/platojobs/plato_ai_kmp/main/data/home.json`，由 `BuildConfig.API_BASE_URL` 拼接 Retrofit 的 `data/home.json` 路径得到。
+- 远端种子接口：`GET https://raw.githubusercontent.com/platojobs/shiguang-life/main/data/home.json`，由 `BuildConfig.API_BASE_URL` 拼接 Retrofit 的 `data/home.json` 路径得到。
 - `SeedRepository.ensureSeeded()` 的判断顺序：
   1. 已同意隐私协议且网络可用：请求远端，12 秒超时；成功后写入 Room。
   2. 远端失败且本地已有商家数据：保留本地缓存并返回失败原因，不回退覆盖。
