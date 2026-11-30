@@ -602,11 +602,11 @@ class OrderDetailActivity : AppCompatActivity() {
                         toast(getString(R.string.review_submitted))
                     }
                 } else {
-                    MerchantDetailActivity.start(this, order.merchantId)
+                    MerchantDetailActivity.startAgain(this, order.merchantId, order.id)
                 }
             }
             else -> {
-                MerchantDetailActivity.start(this, order.merchantId)
+                MerchantDetailActivity.startAgain(this, order.merchantId, order.id)
             }
         }
     }

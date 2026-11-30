@@ -113,7 +113,11 @@ class OrdersFragment : BaseFragment<FragmentOrdersBinding>() {
             OrdersAdapter.Action.PAY -> confirmPay(order)
             OrdersAdapter.Action.CANCEL -> confirmCancel(order)
             OrdersAdapter.Action.COMPLETE -> confirmComplete(order)
-            OrdersAdapter.Action.AGAIN -> MerchantDetailActivity.start(requireContext(), order.merchantId)
+            OrdersAdapter.Action.AGAIN -> MerchantDetailActivity.startAgain(
+                requireContext(),
+                order.merchantId,
+                order.id
+            )
             OrdersAdapter.Action.DETAIL -> OrderDetailActivity.start(requireContext(), order.id)
             OrdersAdapter.Action.REVIEW -> showReviewDialog(order)
         }

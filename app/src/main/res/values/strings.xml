@@ -72,6 +72,8 @@
     <string name="merchant_score_service">服务</string>
     <string name="merchant_score_env">环境</string>
     <string name="merchant_select_hint">请至少选择一项服务</string>
+    <string name="merchant_again_added">已将 %1$d 件商品加入购物车</string>
+    <string name="merchant_again_unavailable">上单商品暂不可用，请重新选择</string>
     <string name="merchant_contact_permission">需要拨打电话权限才能联系商家</string>
     <string name="merchant_coupon_threshold">满 %1$d 可用</string>
     <string name="merchant_coupon_valid">有效期至 %1$s</string>

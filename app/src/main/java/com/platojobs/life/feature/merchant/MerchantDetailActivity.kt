@@ -47,11 +47,16 @@ class MerchantDetailActivity : AppCompatActivity() {
         intent.getStringExtra(EXTRA_MERCHANT_ID).orEmpty()
     }
 
+    private val againOrderId: String? by lazy {
+        intent.getStringExtra(EXTRA_AGAIN_ORDER_ID)
+    }
+
     private val viewModel: MerchantDetailViewModel by viewModels {
         val container = appContainer
         viewModelFactory {
             MerchantDetailViewModel(
                 merchantId,
+                againOrderId,
                 container.merchantRepository,
                 container.couponRepository,
                 container.orderRepository,
@@ -82,6 +87,26 @@ class MerchantDetailActivity : AppCompatActivity() {
 
         setupLists()
         collectState()
+        collectAgainResult()
+    }
+
+    private fun collectAgainResult() {
+        lifecycleScope.launch {
+            repeatOnLifecycle(Lifecycle.State.STARTED) {
+                viewModel.againResult.collect { result ->
+                    if (result == null) return@collect
+                    viewModel.consumeAgainResult()
+                    when {
+                        result.addedCount > 0 -> toast(
+                            getString(R.string.merchant_again_added, result.addedCount)
+                        )
+                        result.skippedCount > 0 -> toast(
+                            getString(R.string.merchant_again_unavailable)
+                        )
+                    }
+                }
+            }
+        }
     }
 
     private fun setupLists() {
@@ -523,12 +548,23 @@ class MerchantDetailActivity : AppCompatActivity() {
 
     companion object {
         const val EXTRA_MERCHANT_ID = "extra_merchant_id"
+        const val EXTRA_AGAIN_ORDER_ID = "extra_again_order_id"
 
         fun start(context: Context, merchantId: String) {
             context.startActivity(
                 Intent(context, MerchantDetailActivity::class.java).putExtra(
                     EXTRA_MERCHANT_ID, merchantId
                 )
+            )
+        }
+
+        /** 「再来一单」：进入商家详情并把原订单中的商品回填到购物车。 */
+        fun startAgain(context: Context, merchantId: String, orderId: String) {
+            context.startActivity(
+                Intent(context, MerchantDetailActivity::class.java).apply {
+                    putExtra(EXTRA_MERCHANT_ID, merchantId)
+                    putExtra(EXTRA_AGAIN_ORDER_ID, orderId)
+                }
             )
         }
     }

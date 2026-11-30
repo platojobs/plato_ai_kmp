@@ -51,8 +51,12 @@ data class MerchantDetailUiState(
     }
 }
 
+/** 「再来一单」回填结果：成功加入的商品件数，以及因服务下架被跳过的项数。 */
+data class AgainResult(val addedCount: Int, val skippedCount: Int)
+
 class MerchantDetailViewModel(
     private val merchantId: String,
+    private val againOrderId: String? = null,
     private val merchantRepository: MerchantRepository,
     private val couponRepository: CouponRepository,
     private val orderRepository: OrderRepository,
@@ -62,6 +66,9 @@ class MerchantDetailViewModel(
 
     private val cart = MutableStateFlow<Map<String, Int>>(emptyMap())
     private val selectedAddressId = MutableStateFlow<Long?>(null)
+
+    private val _againResult = MutableStateFlow<AgainResult?>(null)
+    val againResult: StateFlow<AgainResult?> = _againResult
 
     private val addressState = combine(
         addressRepository.observeAddresses(),
@@ -92,9 +99,39 @@ class MerchantDetailViewModel(
         base.copy(reviews = reviews)
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), MerchantDetailUiState())
 
+    init {
+        if (againOrderId != null) {
+            viewModelScope.launch { prefillFromOrder(againOrderId) }
+        }
+    }
+
+    /** 「再来一单」：把原订单中的服务按当前价格与数量回填到购物车。 */
+    private suspend fun prefillFromOrder(orderId: String) {
+        val order = orderRepository.getOrder(orderId) ?: return
+        if (order.merchantId != merchantId) return
+        val merchant = merchantRepository.getMerchant(merchantId) ?: return
+        val available = merchant.services.associateBy { it.id }
+        val quantities = order.items.mapNotNull { item ->
+            val service = available[item.serviceId] ?: return@mapNotNull null
+            service.id to item.quantity.coerceIn(1, MAX_QUANTITY)
+        }.toMap()
+        val skipped = order.items.count { it.serviceId !in available }
+        if (quantities.isNotEmpty() && cart.value.isEmpty()) {
+            cart.value = quantities
+        }
+        _againResult.value = AgainResult(
+            addedCount = quantities.values.sum(),
+            skippedCount = skipped
+        )
+    }
+
+    fun consumeAgainResult() {
+        _againResult.value = null
+    }
+
     fun changeQuantity(serviceId: String, delta: Int) {
         val current = cart.value.toMutableMap()
-        val next = ((current[serviceId] ?: 0) + delta).coerceIn(0, 9)
+        val next = ((current[serviceId] ?: 0) + delta).coerceIn(0, MAX_QUANTITY)
         if (next == 0) current.remove(serviceId) else current[serviceId] = next
         cart.value = current
     }
@@ -172,5 +209,9 @@ class MerchantDetailViewModel(
         )
         cart.value = emptyMap()
         return order
+    }
+
+    companion object {
+        private const val MAX_QUANTITY = 9
     }
 }

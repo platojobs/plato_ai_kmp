@@ -28,6 +28,9 @@ class OrderRepository(
     fun observeOrder(id: String): Flow<Order?> =
         orderDao.observeById(id).map { entity -> entity?.let(mapper::orderEntityToModel) }
 
+    suspend fun getOrder(id: String): Order? =
+        orderDao.getById(id)?.let(mapper::orderEntityToModel)
+
     fun observePendingCount(): Flow<Int> = orderDao.observeCount(OrderStatus.PENDING)
 
     fun observeTotalSpent(): Flow<Int> = orderDao.observeTotalSpent()
