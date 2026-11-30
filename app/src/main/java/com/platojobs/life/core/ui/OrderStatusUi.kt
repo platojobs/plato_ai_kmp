@@ -10,6 +10,7 @@ fun orderStatusText(status: String): Int = when (status) {
     OrderStatus.PENDING -> R.string.orders_status_pending
     OrderStatus.ONGOING -> R.string.orders_status_ongoing
     OrderStatus.DONE -> R.string.orders_status_done
+    OrderStatus.REFUNDED -> R.string.orders_status_refunded
     else -> R.string.orders_status_canceled
 }
 

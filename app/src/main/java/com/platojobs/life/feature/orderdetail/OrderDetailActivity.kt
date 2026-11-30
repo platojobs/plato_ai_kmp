@@ -215,6 +215,7 @@ class OrderDetailActivity : AppCompatActivity() {
                     OrderStatus.PENDING -> R.string.orders_status_pending
                     OrderStatus.ONGOING -> R.string.order_detail_remark_value
                     OrderStatus.DONE -> R.string.orders_use_success
+                    OrderStatus.REFUNDED -> R.string.order_detail_refund_hint
                     else -> R.string.orders_cancel_success
                 }
             )
@@ -224,7 +225,13 @@ class OrderDetailActivity : AppCompatActivity() {
         }
         val amount = TextView(this).apply {
             text = getString(R.string.order_detail_amount) + "  " + Formatters.money(order.totalYuan)
-            setTextColor(if (order.status == OrderStatus.CANCELED) muted else primary)
+            setTextColor(
+                if (order.status == OrderStatus.CANCELED || order.status == OrderStatus.REFUNDED) {
+                    muted
+                } else {
+                    primary
+                }
+            )
             textSize = 22f
             setTypeface(typeface, Typeface.BOLD)
             setPadding(0, dp(16), 0, 0)
@@ -462,6 +469,7 @@ class OrderDetailActivity : AppCompatActivity() {
             OrderStatus.PENDING -> 0
             OrderStatus.ONGOING -> 1
             OrderStatus.DONE -> 3
+            OrderStatus.REFUNDED -> 1
             else -> 0
         }
         val timeline = OrderTimelineView(this).apply {
@@ -521,7 +529,10 @@ class OrderDetailActivity : AppCompatActivity() {
                 getString(R.string.orders_cancel) to false,
                 getString(R.string.orders_pay) to true
             )
-            OrderStatus.ONGOING -> listOf(getString(R.string.orders_confirm_use) to true)
+            OrderStatus.ONGOING -> listOf(
+                getString(R.string.orders_refund) to false,
+                getString(R.string.orders_confirm_use) to true
+            )
             OrderStatus.DONE -> buildList {
                 add(getString(R.string.orders_again) to false)
                 if (review == null) add(getString(R.string.orders_review) to true)
@@ -592,8 +603,20 @@ class OrderDetailActivity : AppCompatActivity() {
                 }
             }
             OrderStatus.ONGOING -> {
-                viewModel.complete()
-                toast(getString(R.string.orders_use_success))
+                if (label == getString(R.string.orders_refund)) {
+                    MaterialAlertDialogBuilder(this)
+                        .setTitle(R.string.orders_refund)
+                        .setMessage(R.string.orders_refund_confirm)
+                        .setNegativeButton(R.string.common_cancel, null)
+                        .setPositiveButton(R.string.common_confirm) { _, _ ->
+                            viewModel.refund()
+                            toast(getString(R.string.orders_refund_success))
+                        }
+                        .show()
+                } else {
+                    viewModel.complete()
+                    toast(getString(R.string.orders_use_success))
+                }
             }
             OrderStatus.DONE -> {
                 if (label == getString(R.string.orders_review)) {

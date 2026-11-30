@@ -23,7 +23,7 @@ class OrdersAdapter(
     private val onAction: (Order, Action) -> Unit
 ) : ListAdapter<OrderRow, OrdersAdapter.VH>(diff) {
 
-    enum class Action { PAY, CANCEL, COMPLETE, AGAIN, DETAIL, REVIEW }
+    enum class Action { PAY, CANCEL, COMPLETE, AGAIN, REVIEW, REFUND }
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): VH =
         VH(ItemOrderBinding.inflate(LayoutInflater.from(parent.context), parent, false))
@@ -55,7 +55,7 @@ class OrdersAdapter(
                     addAction(order, Action.PAY, R.string.orders_pay, primary = true)
                 }
                 OrderStatus.ONGOING -> {
-                    addAction(order, Action.DETAIL, R.string.orders_detail, primary = false)
+                    addAction(order, Action.REFUND, R.string.orders_refund, primary = false)
                     addAction(order, Action.COMPLETE, R.string.orders_confirm_use, primary = true)
                 }
                 OrderStatus.DONE -> {

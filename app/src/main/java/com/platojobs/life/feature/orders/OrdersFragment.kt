@@ -118,8 +118,8 @@ class OrdersFragment : BaseFragment<FragmentOrdersBinding>() {
                 order.merchantId,
                 order.id
             )
-            OrdersAdapter.Action.DETAIL -> OrderDetailActivity.start(requireContext(), order.id)
             OrdersAdapter.Action.REVIEW -> showReviewDialog(order)
+            OrdersAdapter.Action.REFUND -> confirmRefund(order)
         }
     }
 
@@ -162,6 +162,18 @@ class OrdersFragment : BaseFragment<FragmentOrdersBinding>() {
             .setPositiveButton(R.string.common_confirm) { _, _ ->
                 viewModel.complete(order)
                 toast(getString(R.string.orders_use_success))
+            }
+            .show()
+    }
+
+    private fun confirmRefund(order: Order) {
+        MaterialAlertDialogBuilder(requireContext())
+            .setTitle(R.string.orders_refund)
+            .setMessage(R.string.orders_refund_confirm)
+            .setNegativeButton(R.string.common_cancel, null)
+            .setPositiveButton(R.string.common_confirm) { _, _ ->
+                viewModel.refund(order)
+                toast(getString(R.string.orders_refund_success))
             }
             .show()
     }

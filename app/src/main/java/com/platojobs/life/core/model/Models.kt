@@ -120,6 +120,9 @@ object OrderStatus {
     const val ONGOING = "ONGOING"
     const val DONE = "DONE"
     const val CANCELED = "CANCELED"
+
+    /** 已支付但未使用的订单申请退款后的状态，与取消区分展示。 */
+    const val REFUNDED = "REFUNDED"
 }
 
 data class Order(

@@ -81,8 +81,8 @@ class OrderRepository(
     suspend fun updateStatus(id: String, status: String) {
         database.withTransaction {
             orderDao.updateStatus(id, status)
-            // 未支付的订单取消后，把占用的优惠券退回，避免用户损失。
-            if (status == OrderStatus.CANCELED) {
+            // 取消或退款后，把订单占用的优惠券退回，避免用户损失。
+            if (status == OrderStatus.CANCELED || status == OrderStatus.REFUNDED) {
                 couponDao.releaseByOrder(id)
             }
         }

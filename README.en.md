@@ -10,8 +10,8 @@ A single-module Android sample app for local life services: browse merchants, se
 | --- | --- |
 | Home `HomeFragment` | Auto-scrolling banners, 8 category entries, flash deals, merchant recommendations, pull-to-refresh, offline notice |
 | Nearby `NearbyFragment` | Requests location permission, computes distances, sorts by default/distance/rating/sales, degrades when permission is denied |
-| Orders `OrdersFragment` | Filters all/pending payment/to be used/completed/canceled orders, inline actions, pull-to-refresh |
-| Order detail `OrderDetailActivity` | Status card, line items, amounts and discount, contact info, status timeline; pay/cancel/complete/order again/review; order again refills the previous items |
+| Orders `OrdersFragment` | Filters all/pending payment/to be used/completed/canceled orders, inline actions, pull-to-refresh; paid, unused orders can request a refund |
+| Order detail `OrderDetailActivity` | Status card, line items, amounts and discount, contact info, status timeline; pay/cancel/complete/refund/order again/review; order again refills the previous items |
 | Messages `MessagesFragment` | System and promotional messages; unread count is shown as a bottom-navigation badge |
 | Profile `ProfileFragment` | Nickname editing, favorites, coupons, addresses, privacy/settings entries, summary counts |
 | Merchant detail `MerchantDetailActivity` | Radial rating, tag flow, user reviews, service quantity stepper, coupon claiming, contact address selection at checkout, bottom checkout bar |
@@ -125,6 +125,8 @@ DataStore `life_prefs` stores the nickname, privacy consent state (`privacy_acce
 
 Order creation writes the order and marks the coupon as used in one transaction. Canceling an unpaid order returns its coupon. The checkout dialog selects the default address, lets you switch between saved addresses or add one inline, and stores the contact name, phone and address on the order for display in order details. Pay, cancel and complete only update local state and simulate notifications; there is no real payment or backend order service.
 
+Paid but unused orders can request a refund: the status becomes "Refunded" (shown under the "Canceled" filter), the occupied coupon is returned automatically, and a refund notification is added to the message center. Refunds are simulated locally; no real refund service is called.
+
 Completed orders can be reviewed from the order list or order detail. A 1-5 star rating and up to 200 optional characters are written to the `reviews` table, with one review per order. Reviews appear in the "My review" card on order detail and in the "User reviews" section on merchant detail; reviewed orders no longer show the review entry.
 
 "Order again" loads the original order and refills the merchant detail cart with the services that are still available, using current prices and the original quantities (up to 9 per service). It reports how many items were added; unavailable services are skipped, and if none remain the user is asked to pick again. The cart can still be adjusted before checkout.
@@ -193,6 +195,6 @@ Location uses the system `LocationManager`, not Google Play Services. `requestCu
 ## Known limits
 
 - Seed data and merchant content are demo data, not real businesses.
-- Pay, cancel and complete are local state changes; no real transactions occur.
+- Pay, cancel, complete and refund are local state changes; no real transactions occur.
 - The remote source is a GitHub raw URL; when unreachable, the app depends on the bundled asset cache.
 - Release builds are unsigned, and the repository currently has no automated tests.

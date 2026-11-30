@@ -9,6 +9,7 @@ import com.platojobs.life.core.data.SeedRepository
 import com.platojobs.life.core.model.Order
 import com.platojobs.life.core.model.OrderStatus
 import com.platojobs.life.core.notification.NotificationHelper
+import com.platojobs.life.core.util.Formatters
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -51,7 +52,12 @@ class OrdersViewModel(
             OrderFilter.ALL -> null
         }
         OrdersUiState(
-            orders = if (status == null) orders else orders.filter { it.status == status },
+            orders = when {
+                status == null -> orders
+                currentFilter == OrderFilter.CANCELED ->
+                    orders.filter { it.status == status || it.status == OrderStatus.REFUNDED }
+                else -> orders.filter { it.status == status }
+            },
             filter = currentFilter,
             refreshing = isRefreshing,
             reviewedOrderIds = reviewedOrderIds
@@ -78,6 +84,20 @@ class OrdersViewModel(
     fun cancel(order: Order) {
         viewModelScope.launch {
             orderRepository.updateStatus(order.id, OrderStatus.CANCELED)
+        }
+    }
+
+    /** 已支付未使用的订单申请退款：状态改为已退款，优惠券由仓库层退回。 */
+    fun refund(order: Order) {
+        if (order.status != OrderStatus.ONGOING) return
+        viewModelScope.launch {
+            orderRepository.updateStatus(order.id, OrderStatus.REFUNDED)
+            val refunded = order.copy(status = OrderStatus.REFUNDED)
+            messageRepository.addOrderMessage(
+                refunded,
+                "退款成功",
+                "${order.merchantName} 订单已退款 ${Formatters.money(order.totalYuan)}，优惠券已退回。"
+            )
         }
     }
 
