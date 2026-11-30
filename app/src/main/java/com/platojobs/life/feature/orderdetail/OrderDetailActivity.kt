@@ -358,6 +358,9 @@ class OrderDetailActivity : AppCompatActivity() {
                 listOf(order.contactName, order.contactPhone).filter { it.isNotBlank() }.joinToString(" ")
             )
         )
+        if (order.contactAddress.isNotBlank()) {
+            inner.addView(infoRow(getString(R.string.order_detail_address), order.contactAddress))
+        }
         inner.addView(infoRow(getString(R.string.order_detail_pay_method), getString(R.string.order_detail_online_pay)))
         if (order.discountYuan > 0) {
             inner.addView(infoRow(getString(R.string.order_detail_coupon), order.couponTitle))

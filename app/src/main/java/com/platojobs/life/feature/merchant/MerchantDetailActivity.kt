@@ -25,6 +25,7 @@ import androidx.recyclerview.widget.LinearLayoutManager
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.platojobs.life.R
 import com.platojobs.life.core.di.appContainer
+import com.platojobs.life.core.model.Address
 import com.platojobs.life.core.model.Merchant
 import com.platojobs.life.core.model.UserCoupon
 import com.platojobs.life.core.ui.applySystemBarPadding
@@ -33,9 +34,9 @@ import com.platojobs.life.core.ui.toast
 import com.platojobs.life.core.ui.viewModelFactory
 import com.platojobs.life.core.util.Formatters
 import com.platojobs.life.databinding.ActivityMerchantDetailBinding
+import com.platojobs.life.databinding.DialogAddressBinding
 import com.platojobs.life.databinding.ItemTagBinding
 import com.platojobs.life.feature.orderdetail.OrderDetailActivity
-import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 
 class MerchantDetailActivity : AppCompatActivity() {
@@ -53,7 +54,8 @@ class MerchantDetailActivity : AppCompatActivity() {
                 merchantId,
                 container.merchantRepository,
                 container.couponRepository,
-                container.orderRepository
+                container.orderRepository,
+                container.addressRepository
             )
         }
     }
@@ -188,6 +190,7 @@ class MerchantDetailActivity : AppCompatActivity() {
         val subtotal = state.totalYuan
         val usableCoupons = state.usableCoupons()
         var selectedCoupon: UserCoupon? = null
+        var selectedAddress: Address? = state.selectedAddress
 
         val onSurface = ContextCompat.getColor(this, R.color.on_surface)
         val muted = ContextCompat.getColor(this, R.color.on_surface_variant)
@@ -195,6 +198,141 @@ class MerchantDetailActivity : AppCompatActivity() {
             orientation = LinearLayout.VERTICAL
             setPadding(dp(20), dp(4), dp(20), 0)
         }
+
+        // 联系信息：默认使用默认地址，支持切换或当场新增
+        val addressName = TextView(this).apply {
+            setTextColor(onSurface)
+            textSize = 15f
+            setTypeface(typeface, android.graphics.Typeface.BOLD)
+        }
+        val addressDetail = TextView(this).apply {
+            setTextColor(muted)
+            textSize = 12f
+            setPadding(0, dp(3), 0, 0)
+        }
+        val addressAction = TextView(this).apply {
+            setTextColor(ContextCompat.getColor(this@MerchantDetailActivity, R.color.primary))
+            textSize = 13f
+            setPadding(dp(10), dp(4), 0, dp(4))
+        }
+        val addressRow = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = android.view.Gravity.CENTER_VERTICAL
+            setPadding(dp(14), dp(12), dp(14), dp(12))
+            background = ContextCompat.getDrawable(
+                this@MerchantDetailActivity, R.drawable.bg_edit_text
+            )
+            addView(
+                LinearLayout(this@MerchantDetailActivity).apply {
+                    orientation = LinearLayout.VERTICAL
+                    addView(addressName)
+                    addView(addressDetail)
+                },
+                LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f)
+            )
+            addView(addressAction)
+        }
+
+        fun refreshAddress() {
+            val address = selectedAddress
+            if (address == null) {
+                addressName.text = getString(R.string.merchant_contact_empty)
+                addressDetail.text = getString(R.string.merchant_contact_empty_hint)
+                addressAction.text = getString(R.string.common_add)
+            } else {
+                addressName.text = getString(
+                    R.string.merchant_contact_summary,
+                    address.name,
+                    address.phone
+                )
+                addressDetail.text = "${address.region} ${address.detail}"
+                addressAction.text = getString(R.string.merchant_contact_change)
+            }
+        }
+
+        fun applyAddress(address: Address) {
+            selectedAddress = address
+            viewModel.selectAddress(address.id)
+            refreshAddress()
+        }
+
+        fun showAddressEditor() {
+            val dialogBinding = DialogAddressBinding.inflate(layoutInflater)
+            dialogBinding.switchDefault.isChecked = viewModel.state.value.addresses.isEmpty()
+            MaterialAlertDialogBuilder(this@MerchantDetailActivity)
+                .setTitle(R.string.address_add)
+                .setView(dialogBinding.root)
+                .setNegativeButton(R.string.common_cancel, null)
+                .setPositiveButton(R.string.common_save, null)
+                .create()
+                .also { dialog ->
+                    dialog.setOnShowListener {
+                        dialog.getButton(android.app.AlertDialog.BUTTON_POSITIVE)
+                            .setOnClickListener {
+                                val name = dialogBinding.etName.text?.toString()?.trim().orEmpty()
+                                val phone = dialogBinding.etPhone.text?.toString()?.trim().orEmpty()
+                                val region = dialogBinding.etRegion.text?.toString()?.trim().orEmpty()
+                                val detail = dialogBinding.etDetail.text?.toString()?.trim().orEmpty()
+                                if (name.isEmpty() || phone.length < 7 ||
+                                    region.isEmpty() || detail.isEmpty()
+                                ) {
+                                    toast(getString(R.string.address_incomplete))
+                                    return@setOnClickListener
+                                }
+                                lifecycleScope.launch {
+                                    val saved = viewModel.addAddress(
+                                        name = name,
+                                        phone = phone,
+                                        region = region,
+                                        detail = detail,
+                                        isDefault = dialogBinding.switchDefault.isChecked
+                                    )
+                                    dialog.dismiss()
+                                    applyAddress(saved)
+                                }
+                            }
+                    }
+                    dialog.show()
+                }
+        }
+
+        fun showAddressChooser() {
+            val addresses = viewModel.state.value.addresses
+            if (addresses.isEmpty()) {
+                showAddressEditor()
+                return
+            }
+            val labels = addresses.map { address ->
+                getString(
+                    R.string.merchant_contact_option,
+                    address.name,
+                    address.phone,
+                    address.region,
+                    address.detail
+                )
+            }.toTypedArray()
+            MaterialAlertDialogBuilder(this@MerchantDetailActivity)
+                .setTitle(R.string.merchant_contact_select)
+                .setItems(labels) { _, which -> applyAddress(addresses[which]) }
+                .setNeutralButton(R.string.address_add) { _, _ -> showAddressEditor() }
+                .setNegativeButton(R.string.common_cancel, null)
+                .show()
+        }
+
+        addressRow.setOnClickListener { showAddressChooser() }
+        refreshAddress()
+
+        dialogContent.addView(
+            TextView(this).apply {
+                text = getString(R.string.merchant_contact_title)
+                setTextColor(onSurface)
+                textSize = 13f
+                setTypeface(typeface, android.graphics.Typeface.BOLD)
+                setPadding(0, dp(2), 0, dp(8))
+            }
+        )
+        dialogContent.addView(addressRow)
+        dialogContent.addView(dialogDivider())
 
         val summary = merchant.services
             .filter { (state.cart[it.id] ?: 0) > 0 }
@@ -291,12 +429,25 @@ class MerchantDetailActivity : AppCompatActivity() {
 
         val scroll = ScrollView(this).apply { addView(dialogContent) }
 
-        MaterialAlertDialogBuilder(this)
+        val dialog = MaterialAlertDialogBuilder(this)
             .setTitle(merchant.name)
             .setView(scroll)
             .setNegativeButton(R.string.common_cancel, null)
-            .setPositiveButton(R.string.merchant_checkout) { _, _ -> submitOrder(selectedCoupon) }
-            .show()
+            .setPositiveButton(R.string.merchant_checkout, null)
+            .create()
+        dialog.setOnShowListener {
+            dialog.getButton(android.app.AlertDialog.BUTTON_POSITIVE).setOnClickListener {
+                val address = selectedAddress
+                if (address == null) {
+                    toast(getString(R.string.merchant_contact_required))
+                    showAddressEditor()
+                    return@setOnClickListener
+                }
+                dialog.dismiss()
+                submitOrder(selectedCoupon, address)
+            }
+        }
+        dialog.show()
     }
 
     private fun amountRow(label: String, valueView: TextView): LinearLayout =
@@ -330,13 +481,13 @@ class MerchantDetailActivity : AppCompatActivity() {
 
     private fun dp(value: Int): Int = (value * resources.displayMetrics.density).toInt()
 
-    private fun submitOrder(coupon: UserCoupon?) {
+    private fun submitOrder(coupon: UserCoupon?, address: Address) {
         lifecycleScope.launch {
-            val nickname = appContainer.profileRepository.nickname.first()
             val order = try {
                 viewModel.createOrder(
-                    contactName = nickname,
-                    contactPhone = "",
+                    contactName = address.name,
+                    contactPhone = address.phone,
+                    contactAddress = "${address.region} ${address.detail}".trim(),
                     note = getString(R.string.order_detail_remark_value),
                     coupon = coupon
                 )

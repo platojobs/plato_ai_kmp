@@ -134,6 +134,8 @@ data class Order(
     val createdAt: Long,
     val contactName: String,
     val contactPhone: String,
+    /** 联系地址，形如「上海市 静安区 xx路 1 号」，为空表示未填写。 */
+    val contactAddress: String = "",
     val note: String,
     val couponId: String = "",
     val couponTitle: String = "",

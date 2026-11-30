@@ -49,6 +49,8 @@ data class OrderEntity(
     val createdAt: Long,
     val contactName: String,
     val contactPhone: String,
+    /** 下单时选择的联系地址，空表示未填写。 */
+    @ColumnInfo(defaultValue = "''") val contactAddress: String = "",
     val note: String,
     @ColumnInfo(defaultValue = "''") val couponId: String = "",
     @ColumnInfo(defaultValue = "''") val couponTitle: String = "",

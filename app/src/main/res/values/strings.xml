@@ -85,6 +85,14 @@
     <string name="merchant_checkout_hint">到店出示订单编号即可核销</string>
     <string name="merchant_order_submitted">下单成功，请完成支付</string>
     <string name="merchant_coupon_unavailable">优惠券已不可用，请重新选择</string>
+    <string name="merchant_contact_title">联系信息</string>
+    <string name="merchant_contact_empty">添加联系人与手机号</string>
+    <string name="merchant_contact_empty_hint">下单前请完善联系信息，便于商家联系</string>
+    <string name="merchant_contact_change">更换</string>
+    <string name="merchant_contact_select">选择联系地址</string>
+    <string name="merchant_contact_summary">%1$s  %2$s</string>
+    <string name="merchant_contact_option">%1$s  %2$s\n%3$s %4$s</string>
+    <string name="merchant_contact_required">请先选择或新增联系地址</string>
 
     <!-- 搜索 -->
     <string name="search_title">搜索</string>
@@ -124,6 +132,7 @@
     <string name="order_detail_number">订单编号</string>
     <string name="order_detail_time">下单时间</string>
     <string name="order_detail_contact">联系人</string>
+    <string name="order_detail_address">联系地址</string>
     <string name="order_detail_items">服务项目</string>
     <string name="order_detail_amount">实付金额</string>
     <string name="order_detail_subtotal">商品金额</string>

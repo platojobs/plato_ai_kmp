@@ -2,9 +2,11 @@ package com.platojobs.life.feature.merchant
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.platojobs.life.core.data.AddressRepository
 import com.platojobs.life.core.data.CouponRepository
 import com.platojobs.life.core.data.MerchantRepository
 import com.platojobs.life.core.data.OrderRepository
+import com.platojobs.life.core.model.Address
 import com.platojobs.life.core.model.Coupon
 import com.platojobs.life.core.model.Merchant
 import com.platojobs.life.core.model.Order
@@ -21,8 +23,16 @@ data class MerchantDetailUiState(
     val merchant: Merchant? = null,
     val cart: Map<String, Int> = emptyMap(),
     val claimedCouponIds: Set<String> = emptySet(),
-    val coupons: List<UserCoupon> = emptyList()
+    val coupons: List<UserCoupon> = emptyList(),
+    val addresses: List<Address> = emptyList(),
+    val selectedAddressId: Long? = null
 ) {
+    /** 结算时使用的联系地址：手动选择优先，否则默认地址，再否则第一条。 */
+    val selectedAddress: Address?
+        get() = addresses.firstOrNull { it.id == selectedAddressId }
+            ?: addresses.firstOrNull { it.isDefault }
+            ?: addresses.firstOrNull()
+
     val itemCount: Int get() = cart.values.sum()
 
     /** 购物车小计，未扣除优惠券。 */
@@ -42,22 +52,32 @@ class MerchantDetailViewModel(
     private val merchantId: String,
     private val merchantRepository: MerchantRepository,
     private val couponRepository: CouponRepository,
-    private val orderRepository: OrderRepository
+    private val orderRepository: OrderRepository,
+    private val addressRepository: AddressRepository
 ) : ViewModel() {
 
     private val cart = MutableStateFlow<Map<String, Int>>(emptyMap())
+    private val selectedAddressId = MutableStateFlow<Long?>(null)
+
+    private val addressState = combine(
+        addressRepository.observeAddresses(),
+        selectedAddressId
+    ) { addresses, selectedId -> addresses to selectedId }
 
     val state: StateFlow<MerchantDetailUiState> = combine(
         merchantRepository.observeMerchant(merchantId),
         cart,
         couponRepository.observeClaimedIds(),
-        couponRepository.observeCoupons()
-    ) { merchant, currentCart, claimed, coupons ->
+        couponRepository.observeCoupons(),
+        addressState
+    ) { merchant, currentCart, claimed, coupons, (addresses, selectedId) ->
         MerchantDetailUiState(
             merchant = merchant,
             cart = currentCart,
             claimedCouponIds = claimed.toSet(),
-            coupons = coupons
+            coupons = coupons,
+            addresses = addresses,
+            selectedAddressId = selectedId
         )
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), MerchantDetailUiState())
 
@@ -81,9 +101,37 @@ class MerchantDetailViewModel(
         }
     }
 
+    fun selectAddress(id: Long) {
+        selectedAddressId.value = id
+    }
+
+    /** 在结算弹窗内新增地址，首条地址自动设为默认，并返回可直接下单使用的模型。 */
+    suspend fun addAddress(
+        name: String,
+        phone: String,
+        region: String,
+        detail: String,
+        isDefault: Boolean
+    ): Address {
+        val draft = Address(
+            id = 0L,
+            name = name,
+            phone = phone,
+            region = region,
+            detail = detail,
+            // 第一条地址始终设为默认，避免出现没有默认地址的情况
+            isDefault = isDefault || state.value.addresses.isEmpty()
+        )
+        val newId = addressRepository.save(draft)
+        val saved = draft.copy(id = newId)
+        if (newId > 0L) selectAddress(newId)
+        return saved
+    }
+
     suspend fun createOrder(
         contactName: String,
         contactPhone: String,
+        contactAddress: String,
         note: String,
         coupon: UserCoupon? = null
     ): Order? {
@@ -107,6 +155,7 @@ class MerchantDetailViewModel(
             items = items,
             contactName = contactName,
             contactPhone = contactPhone,
+            contactAddress = contactAddress,
             note = note,
             coupon = coupon
         )

@@ -111,6 +111,7 @@ class EntityMapper(private val moshi: Moshi) {
         createdAt = entity.createdAt,
         contactName = entity.contactName,
         contactPhone = entity.contactPhone,
+        contactAddress = entity.contactAddress,
         note = entity.note,
         couponId = entity.couponId,
         couponTitle = entity.couponTitle,

@@ -15,11 +15,12 @@ class AddressRepository(
 
     fun observeCount(): Flow<Int> = addressDao.observeCount()
 
-    suspend fun save(address: Address) {
+    /** 保存地址并返回本地 id（新增地址时由 Room 自增生成）。 */
+    suspend fun save(address: Address): Long {
         if (address.isDefault) {
             addressDao.clearDefault()
         }
-        addressDao.upsert(
+        return addressDao.upsert(
             AddressEntity(
                 id = address.id,
                 name = address.name,

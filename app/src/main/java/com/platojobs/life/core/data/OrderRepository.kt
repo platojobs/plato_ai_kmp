@@ -37,6 +37,7 @@ class OrderRepository(
         items: List<OrderItem>,
         contactName: String,
         contactPhone: String,
+        contactAddress: String,
         note: String,
         coupon: UserCoupon? = null
     ): Order {
@@ -58,6 +59,7 @@ class OrderRepository(
             createdAt = now,
             contactName = contactName,
             contactPhone = contactPhone,
+            contactAddress = contactAddress,
             note = note,
             couponId = usableCoupon?.id.orEmpty(),
             couponTitle = usableCoupon?.title.orEmpty(),

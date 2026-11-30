@@ -14,7 +14,7 @@ A single-module Android sample app for local life services: browse merchants, se
 | Order detail `OrderDetailActivity` | Status card, line items, amounts and discount, contact info, status timeline; pay/cancel/complete/order again |
 | Messages `MessagesFragment` | System and promotional messages; unread count is shown as a bottom-navigation badge |
 | Profile `ProfileFragment` | Nickname editing, favorites, coupons, addresses, privacy/settings entries, summary counts |
-| Merchant detail `MerchantDetailActivity` | Radial rating, tag flow, service quantity stepper, coupon claiming, bottom checkout bar |
+| Merchant detail `MerchantDetailActivity` | Radial rating, tag flow, service quantity stepper, coupon claiming, contact address selection at checkout, bottom checkout bar |
 | Search `SearchActivity` | Hot keywords, search history, live merchant matching |
 | Favorites / coupons / addresses | Favorite merchants, user coupons (usable/used/expired), address CRUD and default address |
 | Settings / policy `SettingsActivity` / `PolicyActivity` | Notification and location permission status, image cache clearing, privacy policy and terms from local HTML |
@@ -122,7 +122,7 @@ Room database `life.db` (version 2, with `MIGRATION_1_2`) has 6 tables:
 
 DataStore `life_prefs` stores the nickname, privacy consent state (`privacy_accepted`) and up to 8 search-history entries.
 
-Order creation writes the order and marks the coupon as used in one transaction. Canceling an unpaid order returns its coupon. Pay, cancel and complete only update local state and simulate notifications; there is no real payment or backend order service.
+Order creation writes the order and marks the coupon as used in one transaction. Canceling an unpaid order returns its coupon. The checkout dialog selects the default address, lets you switch between saved addresses or add one inline, and stores the contact name, phone and address on the order for display in order details. Pay, cancel and complete only update local state and simulate notifications; there is no real payment or backend order service.
 
 ## XML + ViewBinding vs. pure Kotlin view construction
 
