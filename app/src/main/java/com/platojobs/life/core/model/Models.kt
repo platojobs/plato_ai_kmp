@@ -139,6 +139,8 @@ data class Order(
     val contactPhone: String,
     /** 联系地址，形如「上海市 静安区 xx路 1 号」，为空表示未填写。 */
     val contactAddress: String = "",
+    /** 预约到店时间，0 表示尽快到店、无需预约。 */
+    val appointmentAt: Long = 0L,
     val note: String,
     val couponId: String = "",
     val couponTitle: String = "",

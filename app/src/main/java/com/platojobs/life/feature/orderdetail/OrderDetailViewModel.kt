@@ -42,10 +42,15 @@ class OrderDetailViewModel(
         viewModelScope.launch {
             orderRepository.updateStatus(current.id, OrderStatus.ONGOING)
             val paid = current.copy(status = OrderStatus.ONGOING)
+            val appointment = if (current.appointmentAt > 0L) {
+                "，预约到店 ${Formatters.appointment(current.appointmentAt)}"
+            } else {
+                ""
+            }
             messageRepository.addOrderMessage(
                 paid,
                 "支付成功",
-                "${current.merchantName} 订单已支付，到店出示订单编号 ${current.id} 即可使用。"
+                "${current.merchantName} 订单已支付$appointment，到店出示订单编号 ${current.id} 即可使用。"
             )
             notificationHelper.notifyOrderPaid(paid)
         }

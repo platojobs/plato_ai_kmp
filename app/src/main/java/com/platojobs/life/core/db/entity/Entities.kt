@@ -51,6 +51,8 @@ data class OrderEntity(
     val contactPhone: String,
     /** 下单时选择的联系地址，空表示未填写。 */
     @ColumnInfo(defaultValue = "''") val contactAddress: String = "",
+    /** 预约到店时间（毫秒时间戳），0 表示尽快到店、无需预约。 */
+    @ColumnInfo(defaultValue = "0") val appointmentAt: Long = 0L,
     val note: String,
     @ColumnInfo(defaultValue = "''") val couponId: String = "",
     @ColumnInfo(defaultValue = "''") val couponTitle: String = "",

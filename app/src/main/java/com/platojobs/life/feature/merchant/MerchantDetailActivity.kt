@@ -373,6 +373,62 @@ class MerchantDetailActivity : AppCompatActivity() {
             }
         )
         dialogContent.addView(addressRow)
+
+        // 到店时间：默认尽快到店，也可按营业时间预约具体时段
+        var selectedAppointmentAt = 0L
+        val appointmentValue = TextView(this).apply {
+            setTextColor(muted)
+            textSize = 12f
+            setPadding(0, dp(3), 0, 0)
+        }
+        val appointmentAction = TextView(this).apply {
+            setTextColor(ContextCompat.getColor(this@MerchantDetailActivity, R.color.primary))
+            textSize = 13f
+            setPadding(dp(10), dp(4), 0, dp(4))
+            text = getString(R.string.merchant_appointment_select)
+        }
+        val appointmentRow = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = android.view.Gravity.CENTER_VERTICAL
+            setPadding(dp(14), dp(12), dp(14), dp(12))
+            background = ContextCompat.getDrawable(
+                this@MerchantDetailActivity, R.drawable.bg_edit_text
+            )
+            addView(
+                LinearLayout(this@MerchantDetailActivity).apply {
+                    orientation = LinearLayout.VERTICAL
+                    addView(
+                        TextView(this@MerchantDetailActivity).apply {
+                            text = getString(R.string.merchant_appointment_title)
+                            setTextColor(onSurface)
+                            textSize = 15f
+                            setTypeface(typeface, android.graphics.Typeface.BOLD)
+                        }
+                    )
+                    addView(appointmentValue)
+                },
+                LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f)
+            )
+            addView(appointmentAction)
+        }
+        fun refreshAppointment() {
+            appointmentValue.text = Formatters.appointment(selectedAppointmentAt)
+        }
+        refreshAppointment()
+        appointmentRow.setOnClickListener {
+            AppointmentPicker.show(this, merchant.businessHours, selectedAppointmentAt) { at ->
+                selectedAppointmentAt = at
+                refreshAppointment()
+            }
+        }
+        dialogContent.addView(
+            appointmentRow,
+            LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT,
+                ViewGroup.LayoutParams.WRAP_CONTENT
+            ).apply { topMargin = dp(8) }
+        )
+
         dialogContent.addView(dialogDivider())
 
         val summary = merchant.services
@@ -485,7 +541,7 @@ class MerchantDetailActivity : AppCompatActivity() {
                     return@setOnClickListener
                 }
                 dialog.dismiss()
-                submitOrder(selectedCoupon, address)
+                submitOrder(selectedCoupon, address, selectedAppointmentAt)
             }
         }
         dialog.show()
@@ -522,13 +578,14 @@ class MerchantDetailActivity : AppCompatActivity() {
 
     private fun dp(value: Int): Int = (value * resources.displayMetrics.density).toInt()
 
-    private fun submitOrder(coupon: UserCoupon?, address: Address) {
+    private fun submitOrder(coupon: UserCoupon?, address: Address, appointmentAt: Long) {
         lifecycleScope.launch {
             val order = try {
                 viewModel.createOrder(
                     contactName = address.name,
                     contactPhone = address.phone,
                     contactAddress = "${address.region} ${address.detail}".trim(),
+                    appointmentAt = appointmentAt,
                     note = getString(R.string.order_detail_remark_value),
                     coupon = coupon
                 )

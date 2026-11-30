@@ -41,6 +41,7 @@ class OrderRepository(
         contactName: String,
         contactPhone: String,
         contactAddress: String,
+        appointmentAt: Long = 0L,
         note: String,
         coupon: UserCoupon? = null
     ): Order {
@@ -63,6 +64,7 @@ class OrderRepository(
             contactName = contactName,
             contactPhone = contactPhone,
             contactAddress = contactAddress,
+            appointmentAt = appointmentAt,
             note = note,
             couponId = usableCoupon?.id.orEmpty(),
             couponTitle = usableCoupon?.title.orEmpty(),

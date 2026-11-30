@@ -180,6 +180,7 @@ class MerchantDetailViewModel(
         contactName: String,
         contactPhone: String,
         contactAddress: String,
+        appointmentAt: Long,
         note: String,
         coupon: UserCoupon? = null
     ): Order? {
@@ -204,6 +205,7 @@ class MerchantDetailViewModel(
             contactName = contactName,
             contactPhone = contactPhone,
             contactAddress = contactAddress,
+            appointmentAt = appointmentAt,
             note = note,
             coupon = coupon
         )

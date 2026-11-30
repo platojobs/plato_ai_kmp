@@ -210,15 +210,20 @@ class OrderDetailActivity : AppCompatActivity() {
             setTypeface(typeface, Typeface.BOLD)
         }
         val hint = TextView(this).apply {
-            text = getString(
-                when (order.status) {
-                    OrderStatus.PENDING -> R.string.orders_status_pending
-                    OrderStatus.ONGOING -> R.string.order_detail_remark_value
-                    OrderStatus.DONE -> R.string.orders_use_success
-                    OrderStatus.REFUNDED -> R.string.order_detail_refund_hint
-                    else -> R.string.orders_cancel_success
+            text = when (order.status) {
+                OrderStatus.PENDING -> getString(R.string.orders_status_pending)
+                OrderStatus.ONGOING -> if (order.appointmentAt > 0L) {
+                    getString(
+                        R.string.order_detail_appointment_hint,
+                        Formatters.appointment(order.appointmentAt)
+                    )
+                } else {
+                    getString(R.string.order_detail_remark_value)
                 }
-            )
+                OrderStatus.DONE -> getString(R.string.orders_use_success)
+                OrderStatus.REFUNDED -> getString(R.string.order_detail_refund_hint)
+                else -> getString(R.string.orders_cancel_success)
+            }
             setTextColor(muted)
             textSize = 12f
             setPadding(0, dp(6), 0, 0)
@@ -370,6 +375,12 @@ class OrderDetailActivity : AppCompatActivity() {
         }
         inner.addView(infoRow(getString(R.string.order_detail_number), order.id, showCopy = true))
         inner.addView(infoRow(getString(R.string.order_detail_time), Formatters.dateTime(order.createdAt)))
+        inner.addView(
+            infoRow(
+                getString(R.string.order_detail_appointment),
+                Formatters.appointment(order.appointmentAt)
+            )
+        )
         inner.addView(
             infoRow(
                 getString(R.string.order_detail_contact),
@@ -582,7 +593,9 @@ class OrderDetailActivity : AppCompatActivity() {
                     MaterialAlertDialogBuilder(this)
                         .setTitle(R.string.orders_pay)
                         .setMessage(
-                            "${order.merchantName}\n${Formatters.money(order.totalYuan)}"
+                            "${order.merchantName}\n${Formatters.money(order.totalYuan)}\n" +
+                                getString(R.string.order_detail_appointment) + "：" +
+                                Formatters.appointment(order.appointmentAt)
                         )
                         .setNegativeButton(R.string.common_cancel, null)
                         .setPositiveButton(R.string.common_confirm) { _, _ ->

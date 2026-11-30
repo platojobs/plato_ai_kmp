@@ -3,6 +3,7 @@ package com.platojobs.life.feature.orders
 import android.view.LayoutInflater
 import android.view.ViewGroup
 import androidx.core.content.ContextCompat
+import androidx.core.view.isVisible
 import androidx.recyclerview.widget.DiffUtil
 import androidx.recyclerview.widget.ListAdapter
 import androidx.recyclerview.widget.RecyclerView
@@ -42,6 +43,11 @@ class OrdersAdapter(
             binding.tvStatus.setTextColor(ContextCompat.getColor(context, orderStatusColor(order.status)))
             binding.tvItems.text = order.items.joinToString("、") { "${it.name} ×${it.quantity}" }
             binding.tvTime.text = Formatters.dateTime(order.createdAt)
+            binding.tvAppointment.isVisible = order.appointmentAt > 0L
+            binding.tvAppointment.text = context.getString(
+                R.string.order_list_appointment,
+                Formatters.appointment(order.appointmentAt)
+            )
             binding.tvTotal.text = context.getString(
                 R.string.order_detail_amount
             ) + " " + Formatters.money(order.totalYuan)
