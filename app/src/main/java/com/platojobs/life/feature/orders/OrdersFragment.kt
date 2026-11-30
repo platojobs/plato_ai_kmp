@@ -18,10 +18,10 @@ import com.platojobs.life.core.model.Order
 import com.platojobs.life.core.ui.BaseFragment
 import com.platojobs.life.core.ui.toast
 import com.platojobs.life.core.ui.viewModelFactory
-import com.platojobs.life.core.util.Formatters
 import com.platojobs.life.databinding.FragmentOrdersBinding
 import com.platojobs.life.feature.merchant.MerchantDetailActivity
 import com.platojobs.life.feature.orderdetail.OrderDetailActivity
+import com.platojobs.life.feature.payment.PaymentMethodDialog
 import com.platojobs.life.feature.review.ReviewDialog
 import kotlinx.coroutines.launch
 
@@ -131,15 +131,15 @@ class OrdersFragment : BaseFragment<FragmentOrdersBinding>() {
     }
 
     private fun confirmPay(order: Order) {
-        MaterialAlertDialogBuilder(requireContext())
-            .setTitle(R.string.orders_pay)
-            .setMessage("${order.merchantName}\n${Formatters.money(order.totalYuan)}")
-            .setNegativeButton(R.string.common_cancel, null)
-            .setPositiveButton(R.string.common_confirm) { _, _ ->
-                viewModel.pay(order)
-                toast(getString(R.string.orders_pay_success))
-            }
-            .show()
+        PaymentMethodDialog.show(
+            requireContext(),
+            order.merchantName,
+            order.totalYuan,
+            order.appointmentAt
+        ) { method ->
+            viewModel.pay(order, method.name, getString(method.labelRes))
+            toast(getString(R.string.orders_pay_success))
+        }
     }
 
     private fun confirmCancel(order: Order) {

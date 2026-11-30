@@ -170,6 +170,14 @@
     <string name="order_detail_remark">备注</string>
     <string name="order_detail_remark_value">到店出示订单编号即可使用</string>
 
+    <!-- 支付 -->
+    <string name="payment_title">选择支付方式</string>
+    <string name="payment_method_wechat">微信支付</string>
+    <string name="payment_method_alipay">支付宝</string>
+    <string name="payment_method_balance">余额支付</string>
+    <string name="payment_confirm">确认支付 %1$s</string>
+    <string name="payment_simulated_hint">本地模拟支付，不会产生真实扣款</string>
+
     <!-- 评价 -->
     <string name="review_title">评价 %1$s</string>
     <string name="review_rating_hint">本次体验打几分？</string>

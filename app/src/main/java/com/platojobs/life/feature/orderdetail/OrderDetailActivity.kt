@@ -43,6 +43,8 @@ import com.platojobs.life.core.ui.view.OrderTimelineView
 import com.platojobs.life.core.ui.viewModelFactory
 import com.platojobs.life.core.util.Formatters
 import com.platojobs.life.feature.merchant.MerchantDetailActivity
+import com.platojobs.life.feature.payment.PaymentMethod
+import com.platojobs.life.feature.payment.PaymentMethodDialog
 import com.platojobs.life.feature.review.ReviewDialog
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.launch
@@ -390,7 +392,12 @@ class OrderDetailActivity : AppCompatActivity() {
         if (order.contactAddress.isNotBlank()) {
             inner.addView(infoRow(getString(R.string.order_detail_address), order.contactAddress))
         }
-        inner.addView(infoRow(getString(R.string.order_detail_pay_method), getString(R.string.order_detail_online_pay)))
+        inner.addView(
+            infoRow(
+                getString(R.string.order_detail_pay_method),
+                getString(PaymentMethod.labelResOf(order.payMethod))
+            )
+        )
         if (order.discountYuan > 0) {
             inner.addView(infoRow(getString(R.string.order_detail_coupon), order.couponTitle))
         }
@@ -590,19 +597,15 @@ class OrderDetailActivity : AppCompatActivity() {
         when (order.status) {
             OrderStatus.PENDING -> {
                 if (label == getString(R.string.orders_pay)) {
-                    MaterialAlertDialogBuilder(this)
-                        .setTitle(R.string.orders_pay)
-                        .setMessage(
-                            "${order.merchantName}\n${Formatters.money(order.totalYuan)}\n" +
-                                getString(R.string.order_detail_appointment) + "：" +
-                                Formatters.appointment(order.appointmentAt)
-                        )
-                        .setNegativeButton(R.string.common_cancel, null)
-                        .setPositiveButton(R.string.common_confirm) { _, _ ->
-                            viewModel.pay()
-                            toast(getString(R.string.orders_pay_success))
-                        }
-                        .show()
+                    PaymentMethodDialog.show(
+                        this,
+                        order.merchantName,
+                        order.totalYuan,
+                        order.appointmentAt
+                    ) { method ->
+                        viewModel.pay(method.name, getString(method.labelRes))
+                        toast(getString(R.string.orders_pay_success))
+                    }
                 } else {
                     MaterialAlertDialogBuilder(this)
                         .setTitle(R.string.orders_cancel)

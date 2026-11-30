@@ -113,6 +113,7 @@ class EntityMapper(private val moshi: Moshi) {
         contactPhone = entity.contactPhone,
         contactAddress = entity.contactAddress,
         appointmentAt = entity.appointmentAt,
+        payMethod = entity.payMethod,
         note = entity.note,
         couponId = entity.couponId,
         couponTitle = entity.couponTitle,

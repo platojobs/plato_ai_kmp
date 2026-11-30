@@ -37,11 +37,12 @@ class OrderDetailViewModel(
         }
     }
 
-    fun pay() {
+    fun pay(payMethod: String, payMethodLabel: String) {
         val current = order.value ?: return
+        if (current.status != OrderStatus.PENDING) return
         viewModelScope.launch {
-            orderRepository.updateStatus(current.id, OrderStatus.ONGOING)
-            val paid = current.copy(status = OrderStatus.ONGOING)
+            orderRepository.markPaid(current.id, payMethod)
+            val paid = current.copy(status = OrderStatus.ONGOING, payMethod = payMethod)
             val appointment = if (current.appointmentAt > 0L) {
                 "，预约到店 ${Formatters.appointment(current.appointmentAt)}"
             } else {
@@ -50,7 +51,8 @@ class OrderDetailViewModel(
             messageRepository.addOrderMessage(
                 paid,
                 "支付成功",
-                "${current.merchantName} 订单已支付$appointment，到店出示订单编号 ${current.id} 即可使用。"
+                "${current.merchantName} 订单已使用${payMethodLabel}支付$appointment，" +
+                    "到店出示订单编号 ${current.id} 即可使用。"
             )
             notificationHelper.notifyOrderPaid(paid)
         }

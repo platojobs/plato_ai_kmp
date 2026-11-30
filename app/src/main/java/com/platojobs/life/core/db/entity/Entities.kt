@@ -53,6 +53,8 @@ data class OrderEntity(
     @ColumnInfo(defaultValue = "''") val contactAddress: String = "",
     /** 预约到店时间（毫秒时间戳），0 表示尽快到店、无需预约。 */
     @ColumnInfo(defaultValue = "0") val appointmentAt: Long = 0L,
+    /** 支付方式代码（WECHAT / ALIPAY / BALANCE），空表示未选择。 */
+    @ColumnInfo(defaultValue = "''") val payMethod: String = "",
     val note: String,
     @ColumnInfo(defaultValue = "''") val couponId: String = "",
     @ColumnInfo(defaultValue = "''") val couponTitle: String = "",

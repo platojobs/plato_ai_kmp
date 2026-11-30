@@ -68,6 +68,9 @@ interface OrderDao {
     @Query("UPDATE orders SET status = :status WHERE id = :id")
     suspend fun updateStatus(id: String, status: String)
 
+    @Query("UPDATE orders SET status = :status, payMethod = :payMethod WHERE id = :id")
+    suspend fun updatePaid(id: String, status: String, payMethod: String)
+
     @Query("SELECT COUNT(*) FROM orders WHERE status = :status")
     fun observeCount(status: String): Flow<Int>
 

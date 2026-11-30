@@ -10,8 +10,8 @@ A single-module Android sample app for local life services: browse merchants, se
 | --- | --- |
 | Home `HomeFragment` | Auto-scrolling banners, 8 category entries, flash deals, merchant recommendations, pull-to-refresh, offline notice |
 | Nearby `NearbyFragment` | Requests location permission, computes distances, sorts by default/distance/rating/sales, degrades when permission is denied |
-| Orders `OrdersFragment` | Filters all/pending payment/to be used/completed/canceled orders, inline actions, pull-to-refresh; paid, unused orders can request a refund |
-| Order detail `OrderDetailActivity` | Status card, line items, amounts and discount, contact info, appointment time, status timeline; pay/cancel/complete/refund/order again/review; order again refills the previous items |
+| Orders `OrdersFragment` | Filters all/pending payment/to be used/completed/canceled orders, inline actions, pull-to-refresh; paid, unused orders can request a refund; payment lets you choose WeChat Pay/Alipay/balance |
+| Order detail `OrderDetailActivity` | Status card, line items, amounts and discount, contact info, appointment time, payment method, status timeline; pay/cancel/complete/refund/order again/review; order again refills the previous items |
 | Messages `MessagesFragment` | System and promotional messages; unread count is shown as a bottom-navigation badge |
 | Profile `ProfileFragment` | Nickname editing, favorites, coupons, addresses, privacy/settings entries, summary counts |
 | Merchant detail `MerchantDetailActivity` | Radial rating, tag flow, user reviews, service quantity stepper, coupon claiming, contact address and appointment time selection at checkout, bottom checkout bar |
@@ -35,6 +35,8 @@ A privacy consent dialog appears on first launch. After consent, seed data is re
 | Android SDK | Platform 36 must be installed; CLI builds need `sdk.dir` in `local.properties` |
 | applicationId | `com.platojobs.life` (debug build appends `.debug`) |
 | versionCode / versionName | 1 / 1.0.0 (debug build appends `-debug`) |
+
+> If your default `JAVA_HOME` points to JDK 25 or newer, Kotlin 2.2.21 fails to parse the version string (e.g. `25.0.4.1`) and the build stops. Run Gradle with JDK 17/21 explicitly, e.g. `JAVA_HOME=/path/to/jdk-21 ./gradlew :app:assembleDebug`.
 
 ## Build and run
 
@@ -111,10 +113,10 @@ Network settings (`ApiClient`): 10-second connect timeout, 15-second read/write 
 
 ## Local data
 
-Room database `life.db` (version 5, with `MIGRATION_1_2`, `MIGRATION_2_3`, `MIGRATION_3_4` and `MIGRATION_4_5`) has 7 tables:
+Room database `life.db` (version 6, with `MIGRATION_1_2` through `MIGRATION_5_6`) has 7 tables:
 
 - `merchants`: merchant info, rating, distance, tags, services and coupons as JSON
-- `orders`: line items, amount, status, coupon discount fields, appointment time (`appointmentAt`, 0 means ASAP)
+- `orders`: line items, amount, status, coupon discount fields, appointment time (`appointmentAt`, 0 means ASAP), payment method (`payMethod`)
 - `messages`: message content and read state
 - `user_coupons`: user coupons, used timestamp, related order
 - `addresses`: contact/delivery addresses
@@ -126,6 +128,8 @@ DataStore `life_prefs` stores the nickname, privacy consent state (`privacy_acce
 Order creation writes the order and marks the coupon as used in one transaction. Canceling an unpaid order returns its coupon. The checkout dialog selects the default address, lets you switch between saved addresses or add one inline, and stores the contact name, phone and address on the order for display in order details. Pay, cancel and complete only update local state and simulate notifications; there is no real payment or backend order service.
 
 Checkout also lets you pick an appointment time: the default is "arrive ASAP", or you can book a 30-minute slot within the next 7 days based on the merchant's business hours (overnight ranges such as `17:00 - 03:00` are supported, and today only shows slots at least 30 minutes away). The appointment is stored on the order and shown in the order list, the "appointment time" row and "to be used" hint on order detail, and the payment-success message.
+
+"Pay" opens a shared payment-method dialog (WeChat Pay / Alipay / balance) used by both the order list and order detail. Payment is simulated locally with no real charge; the chosen method is stored on the order after payment and shown on order detail and in the payment-success message.
 
 Paid but unused orders can request a refund: the status becomes "Refunded" (shown under the "Canceled" filter), the occupied coupon is returned automatically, and a refund notification is added to the message center. Refunds are simulated locally; no real refund service is called.
 

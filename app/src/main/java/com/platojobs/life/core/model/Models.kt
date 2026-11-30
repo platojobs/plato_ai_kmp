@@ -141,6 +141,8 @@ data class Order(
     val contactAddress: String = "",
     /** 预约到店时间，0 表示尽快到店、无需预约。 */
     val appointmentAt: Long = 0L,
+    /** 支付方式代码（WECHAT / ALIPAY / BALANCE），空表示未选择。 */
+    val payMethod: String = "",
     val note: String,
     val couponId: String = "",
     val couponTitle: String = "",

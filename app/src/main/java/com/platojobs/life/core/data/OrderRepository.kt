@@ -80,6 +80,10 @@ class OrderRepository(
         return mapper.orderEntityToModel(order)
     }
 
+    suspend fun markPaid(id: String, payMethod: String) {
+        orderDao.updatePaid(id, OrderStatus.ONGOING, payMethod)
+    }
+
     suspend fun updateStatus(id: String, status: String) {
         database.withTransaction {
             orderDao.updateStatus(id, status)
