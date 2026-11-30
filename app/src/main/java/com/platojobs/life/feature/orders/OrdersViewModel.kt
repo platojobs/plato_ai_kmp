@@ -1,0 +1,92 @@
+package com.platojobs.life.feature.orders
+
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+import com.platojobs.life.core.data.MessageRepository
+import com.platojobs.life.core.data.OrderRepository
+import com.platojobs.life.core.data.SeedRepository
+import com.platojobs.life.core.model.Order
+import com.platojobs.life.core.model.OrderStatus
+import com.platojobs.life.core.notification.NotificationHelper
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.launch
+
+enum class OrderFilter { ALL, PENDING, ONGOING, DONE, CANCELED }
+
+data class OrdersUiState(
+    val orders: List<Order> = emptyList(),
+    val filter: OrderFilter = OrderFilter.ALL,
+    val refreshing: Boolean = false
+)
+
+class OrdersViewModel(
+    private val orderRepository: OrderRepository,
+    private val messageRepository: MessageRepository,
+    private val notificationHelper: NotificationHelper,
+    private val seedRepository: SeedRepository
+) : ViewModel() {
+
+    private val filter = MutableStateFlow(OrderFilter.ALL)
+    private val refreshing = MutableStateFlow(false)
+
+    val state: StateFlow<OrdersUiState> = combine(
+        orderRepository.observeOrders(),
+        filter,
+        refreshing
+    ) { orders, currentFilter, isRefreshing ->
+        val status = when (currentFilter) {
+            OrderFilter.PENDING -> OrderStatus.PENDING
+            OrderFilter.ONGOING -> OrderStatus.ONGOING
+            OrderFilter.DONE -> OrderStatus.DONE
+            OrderFilter.CANCELED -> OrderStatus.CANCELED
+            OrderFilter.ALL -> null
+        }
+        OrdersUiState(
+            orders = if (status == null) orders else orders.filter { it.status == status },
+            filter = currentFilter,
+            refreshing = isRefreshing
+        )
+    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), OrdersUiState())
+
+    fun selectFilter(value: OrderFilter) {
+        filter.value = value
+    }
+
+    fun pay(order: Order) {
+        viewModelScope.launch {
+            orderRepository.updateStatus(order.id, OrderStatus.ONGOING)
+            val paid = order.copy(status = OrderStatus.ONGOING)
+            messageRepository.addOrderMessage(
+                paid,
+                "支付成功",
+                "${order.merchantName} 订单已支付，到店出示订单编号 ${order.id} 即可使用。"
+            )
+            notificationHelper.notifyOrderPaid(paid)
+        }
+    }
+
+    fun cancel(order: Order) {
+        viewModelScope.launch {
+            orderRepository.updateStatus(order.id, OrderStatus.CANCELED)
+        }
+    }
+
+    fun complete(order: Order) {
+        viewModelScope.launch {
+            orderRepository.updateStatus(order.id, OrderStatus.DONE)
+        }
+    }
+
+    fun refresh() {
+        if (refreshing.value) return
+        viewModelScope.launch {
+            refreshing.value = true
+            seedRepository.ensureSeeded(forceRefresh = false)
+            refreshing.value = false
+        }
+    }
+}

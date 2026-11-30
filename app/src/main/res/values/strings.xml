@@ -1,0 +1,231 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- 通用 -->
+    <string name="common_confirm">确定</string>
+    <string name="common_cancel">取消</string>
+    <string name="common_save">保存</string>
+    <string name="common_delete">删除</string>
+    <string name="common_edit">编辑</string>
+    <string name="common_add">添加</string>
+    <string name="common_back">返回</string>
+    <string name="common_loading">加载中…</string>
+    <string name="common_retry">重试</string>
+    <string name="common_more">查看更多</string>
+    <string name="common_all">全部</string>
+    <string name="common_km">%1$s km</string>
+    <string name="common_meter">%1$d m</string>
+    <string name="common_yuan">¥%1$s</string>
+    <string name="common_empty">暂无内容</string>
+
+    <!-- 底部导航 -->
+    <string name="tab_home">首页</string>
+    <string name="tab_nearby">附近</string>
+    <string name="tab_orders">订单</string>
+    <string name="tab_messages">消息</string>
+    <string name="tab_profile">我的</string>
+
+    <!-- 首页 -->
+    <string name="home_city">上海市</string>
+    <string name="home_search_hint">搜索商家、美食、服务</string>
+    <string name="home_nearby_title">附近精选</string>
+    <string name="home_flash_title">限时好价</string>
+    <string name="home_flash_subtitle">今日 22:00 结束</string>
+    <string name="home_recommend_title">猜你喜欢</string>
+    <string name="home_section_action">全部</string>
+    <string name="home_load_end">已经到底啦，去附近逛逛吧</string>
+    <string name="home_offline_banner">当前展示本地缓存数据</string>
+
+    <!-- 附近 -->
+    <string name="nearby_title">附近好店</string>
+    <string name="nearby_sort_default">综合排序</string>
+    <string name="nearby_sort_distance">距离优先</string>
+    <string name="nearby_sort_rating">评分优先</string>
+    <string name="nearby_sort_sales">销量优先</string>
+    <string name="nearby_location_off">定位未开启，当前按上海市中心展示</string>
+    <string name="nearby_location_on">已按当前位置为你排序 · %1$s</string>
+    <string name="nearby_enable_location">开启定位</string>
+    <string name="nearby_current_position">当前位置</string>
+    <string name="nearby_permission_rationale">开启定位后可以按距离为你排序，位置信息仅用于本地计算，不会上传。</string>
+    <string name="nearby_permission_denied">定位权限已关闭，可在系统设置中重新开启</string>
+    <string name="nearby_go_settings">去设置</string>
+    <string name="nearby_count">共 %1$d 家好店</string>
+
+    <!-- 商家 -->
+    <string name="merchant_title">商家详情</string>
+    <string name="merchant_rating">%1$s 分</string>
+    <string name="merchant_per_capita">人均 ¥%1$d</string>
+    <string name="merchant_sales">月售 %1$d</string>
+    <string name="merchant_hours">营业时间</string>
+    <string name="merchant_address">商家地址</string>
+    <string name="merchant_phone">联系电话</string>
+    <string name="merchant_coupons">优惠好券</string>
+    <string name="merchant_services">服务项目</string>
+    <string name="merchant_claim">领取</string>
+    <string name="merchant_claimed">已领取</string>
+    <string name="merchant_selected">已选 %1$d 项</string>
+    <string name="merchant_total">合计</string>
+    <string name="merchant_checkout">去结算</string>
+    <string name="merchant_favorite_on">已收藏</string>
+    <string name="merchant_favorite_off">收藏</string>
+    <string name="merchant_score_title">生活指数</string>
+    <string name="merchant_score_taste">口味</string>
+    <string name="merchant_score_service">服务</string>
+    <string name="merchant_score_env">环境</string>
+    <string name="merchant_select_hint">请至少选择一项服务</string>
+    <string name="merchant_contact_permission">需要拨打电话权限才能联系商家</string>
+    <string name="merchant_coupon_threshold">满 %1$d 可用</string>
+    <string name="merchant_coupon_valid">有效期至 %1$s</string>
+    <string name="merchant_coupon_claimed_toast">领取成功，可在「我的-优惠券」查看</string>
+
+    <!-- 搜索 -->
+    <string name="search_title">搜索</string>
+    <string name="search_hint">搜索商家、美食、服务</string>
+    <string name="search_history">搜索历史</string>
+    <string name="search_hot">热门搜索</string>
+    <string name="search_clear">清空</string>
+    <string name="search_no_result">没有找到相关商家</string>
+    <string name="search_no_result_hint">换个关键词或去附近逛逛</string>
+    <string name="search_result_count">找到 %1$d 个结果</string>
+
+    <!-- 订单 -->
+    <string name="orders_title">我的订单</string>
+    <string name="orders_tab_all">全部</string>
+    <string name="orders_tab_pending">待付款</string>
+    <string name="orders_tab_ongoing">待使用</string>
+    <string name="orders_tab_done">已完成</string>
+    <string name="orders_tab_canceled">已取消</string>
+    <string name="orders_empty">还没有相关订单</string>
+    <string name="orders_empty_hint">去首页逛逛，发现附近好店</string>
+    <string name="orders_pay">去支付</string>
+    <string name="orders_cancel">取消订单</string>
+    <string name="orders_confirm_use">确认使用</string>
+    <string name="orders_again">再来一单</string>
+    <string name="orders_detail">订单详情</string>
+    <string name="orders_status_pending">等待支付</string>
+    <string name="orders_status_ongoing">待使用</string>
+    <string name="orders_status_done">已完成</string>
+    <string name="orders_status_canceled">已取消</string>
+    <string name="orders_pay_success">支付成功</string>
+    <string name="orders_cancel_success">订单已取消</string>
+    <string name="orders_use_success">已确认使用，欢迎再次光临</string>
+    <string name="orders_cancel_confirm">确定要取消这笔订单吗？</string>
+
+    <!-- 订单详情（纯代码页面） -->
+    <string name="order_detail_title">订单详情</string>
+    <string name="order_detail_number">订单编号</string>
+    <string name="order_detail_time">下单时间</string>
+    <string name="order_detail_contact">联系人</string>
+    <string name="order_detail_items">服务项目</string>
+    <string name="order_detail_amount">实付金额</string>
+    <string name="order_detail_pay_method">支付方式</string>
+    <string name="order_detail_online_pay">在线支付</string>
+    <string name="order_detail_copy">复制</string>
+    <string name="order_detail_copied">订单编号已复制</string>
+    <string name="order_detail_timeline">订单进度</string>
+    <string name="order_detail_step_created">提交订单</string>
+    <string name="order_detail_step_paid">完成支付</string>
+    <string name="order_detail_step_used">到店使用</string>
+    <string name="order_detail_step_done">订单完成</string>
+    <string name="order_detail_remark">备注</string>
+    <string name="order_detail_remark_value">到店出示订单编号即可使用</string>
+
+    <!-- 消息 -->
+    <string name="messages_title">消息中心</string>
+    <string name="messages_read_all">全部已读</string>
+    <string name="messages_notify_enable">开启订单通知</string>
+    <string name="messages_notify_desc">开启后及时获取支付、到店提醒</string>
+    <string name="messages_notify_action">去开启</string>
+    <string name="messages_empty">暂时没有新消息</string>
+    <string name="messages_mark_read">已全部标记为已读</string>
+    <string name="messages_type_order">订单通知</string>
+    <string name="messages_type_promo">活动优惠</string>
+    <string name="messages_type_system">系统消息</string>
+
+    <!-- 我的 -->
+    <string name="profile_title">我的</string>
+    <string name="profile_member">拾光会员</string>
+    <string name="profile_edit_name">修改昵称</string>
+    <string name="profile_stat_favorite">收藏</string>
+    <string name="profile_stat_coupon">优惠券</string>
+    <string name="profile_stat_address">地址</string>
+    <string name="profile_menu_orders">我的订单</string>
+    <string name="profile_menu_favorites">我的收藏</string>
+    <string name="profile_menu_coupons">优惠券</string>
+    <string name="profile_menu_address">地址管理</string>
+    <string name="profile_menu_privacy">隐私与权限</string>
+    <string name="profile_menu_settings">设置</string>
+    <string name="profile_menu_about">关于拾光生活</string>
+    <string name="profile_saved">已为你累计省下 ¥%1$s</string>
+    <string name="profile_summary">已完成 %1$d 笔订单 · 收藏 %2$d 家好店</string>
+    <string name="profile_nickname_hint">请输入昵称</string>
+    <string name="profile_nickname_saved">昵称已更新</string>
+    <string name="profile_about_title">关于拾光生活</string>
+    <string name="profile_about_content">拾光生活是一款本地生活服务示例应用，覆盖美食、咖啡、丽人、健身、亲子与休闲娱乐。所有商家数据来自公开种子数据，可切换为远程接口。</string>
+
+    <!-- 收藏 -->
+    <string name="favorites_title">我的收藏</string>
+    <string name="favorites_empty">还没有收藏的商家</string>
+    <string name="favorites_empty_hint">在商家详情页点击爱心即可收藏</string>
+
+    <!-- 优惠券 -->
+    <string name="coupons_title">我的优惠券</string>
+    <string name="coupons_empty">还没有优惠券</string>
+    <string name="coupons_empty_hint">去商家详情页领取好券</string>
+    <string name="coupons_expired">已过期</string>
+    <string name="coupons_used">已使用</string>
+    <string name="coupons_valid_until">有效期至 %1$s</string>
+    <string name="coupons_use">去使用</string>
+
+    <!-- 地址 -->
+    <string name="address_title">地址管理</string>
+    <string name="address_add">新增地址</string>
+    <string name="address_edit_title">编辑地址</string>
+    <string name="address_name">收货人</string>
+    <string name="address_phone">手机号</string>
+    <string name="address_region">所在地区</string>
+    <string name="address_detail">详细地址</string>
+    <string name="address_default">设为默认地址</string>
+    <string name="address_empty">还没有常用地址</string>
+    <string name="address_incomplete">请填写完整信息</string>
+    <string name="address_saved">地址已保存</string>
+    <string name="address_deleted">地址已删除</string>
+    <string name="address_delete_confirm">确定删除这个地址吗？</string>
+    <string name="address_default_tag">默认</string>
+
+    <!-- 设置 / 隐私 -->
+    <string name="settings_title">设置</string>
+    <string name="settings_dark_mode">深色模式</string>
+    <string name="settings_dark_mode_desc">跟随系统外观设置</string>
+    <string name="settings_clear_cache">清除图片缓存</string>
+    <string name="settings_cache_cleared">缓存已清除</string>
+    <string name="settings_privacy">隐私政策</string>
+    <string name="settings_terms">用户协议</string>
+    <string name="settings_permissions">权限管理</string>
+    <string name="settings_version">当前版本</string>
+    <string name="settings_notification">通知权限</string>
+    <string name="settings_location">定位权限</string>
+    <string name="settings_granted">已开启</string>
+    <string name="settings_denied">未开启</string>
+    <string name="settings_about">关于</string>
+    <string name="privacy_title">隐私政策</string>
+    <string name="terms_title">用户协议</string>
+
+    <!-- 隐私弹窗 -->
+    <string name="privacy_dialog_title">欢迎使用拾光生活</string>
+    <string name="privacy_dialog_content">我们非常重视你的个人信息保护。为了向你推荐附近好店，我们会在你同意后申请定位权限；网络权限用于同步商家信息。你可以随时在「我的-隐私与权限」中管理授权。\n\n请阅读并同意《隐私政策》与《用户协议》后继续使用。</string>
+    <string name="privacy_agree">同意并继续</string>
+    <string name="privacy_disagree">暂不同意</string>
+    <string name="privacy_disagree_toast">未同意隐私政策，部分功能不可用</string>
+    <string name="privacy_exit_toast">请同意隐私政策后使用拾光生活</string>
+
+    <!-- 通知 -->
+    <string name="notification_channel_order">订单状态</string>
+    <string name="notification_channel_order_desc">支付成功、到店提醒等订单相关通知</string>
+    <string name="notification_order_paid_title">支付成功</string>
+    <string name="notification_order_paid_body">%1$s · %2$s，到店出示订单编号即可使用</string>
+    <string name="notification_permission_denied">通知权限未开启，可在系统设置中开启</string>
+
+    <!-- 网络 -->
+    <string name="network_offline">网络已断开，已切换到本地数据</string>
+    <string name="network_online">网络已恢复，正在同步最新数据</string>
+</resources>

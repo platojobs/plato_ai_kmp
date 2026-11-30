@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="primary">#FF5A1F</color>
+    <color name="on_primary">#FFFFFF</color>
+    <color name="primary_container">#FFE6DA</color>
+    <color name="on_primary_container">#4A1900</color>
+    <color name="primary_soft">#FFF3EC</color>
+
+    <color name="secondary">#0E9F7E</color>
+    <color name="on_secondary">#FFFFFF</color>
+    <color name="secondary_container">#D9F5ED</color>
+
+    <color name="background">#F5F6F8</color>
+    <color name="surface">#FFFFFF</color>
+    <color name="surface_variant">#F2F3F5</color>
+    <color name="surface_elevated">#FFFFFF</color>
+    <color name="on_surface">#17181A</color>
+    <color name="on_surface_variant">#6C727F</color>
+    <color name="on_surface_muted">#9AA0AB</color>
+    <color name="outline">#E6E8EC</color>
+
+    <color name="error">#E5484D</color>
+    <color name="gold">#FFB020</color>
+    <color name="star">#FFB020</color>
+    <color name="divider">#F0F1F4</color>
+    <color name="scrim">#66000000</color>
+    <color name="white">#FFFFFF</color>
+    <color name="black">#000000</color>
+
+    <color name="banner_start">#FF7A3D</color>
+    <color name="banner_end">#FF3D68</color>
+    <color name="banner_green_start">#12B886</color>
+    <color name="banner_green_end">#0B8F72</color>
+    <color name="banner_blue_start">#4C7DFF</color>
+    <color name="banner_blue_end">#6B4CFF</color>
+
+    <color name="status_ongoing">#FF8A00</color>
+    <color name="status_done">#0E9F7E</color>
+    <color name="status_canceled">#9AA0AB</color>
+
+    <color name="circle_orange">#FFF0E6</color>
+    <color name="circle_green">#E7F8F2</color>
+    <color name="circle_blue">#EAF0FF</color>
+    <color name="circle_pink">#FFECF2</color>
+    <color name="circle_purple">#F2ECFF</color>
+</resources>

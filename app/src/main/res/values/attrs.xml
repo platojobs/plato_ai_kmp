@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <declare-styleable name="FlowLayout">
+        <attr name="flHorizontalSpacing" format="dimension" />
+        <attr name="flVerticalSpacing" format="dimension" />
+    </declare-styleable>
+
+    <declare-styleable name="RadialScoreView">
+        <attr name="rsvScore" format="float" />
+        <attr name="rsvMaxScore" format="float" />
+        <attr name="rsvLabel" format="string" />
+        <attr name="rsvRingWidth" format="dimension" />
+        <attr name="rsvTrackColor" format="color" />
+        <attr name="rsvRingColor" format="color" />
+        <attr name="rsvTextColor" format="color" />
+    </declare-styleable>
+</resources>

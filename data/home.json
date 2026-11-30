@@ -1,0 +1,419 @@
+{
+  "version": 1,
+  "banners": [
+    {
+      "id": "b1",
+      "title": "秋日暖锅季",
+      "subtitle": "精选火锅 5 折起",
+      "tag": "限时活动",
+      "emoji": "🍲",
+      "style": "orange"
+    },
+    {
+      "id": "b2",
+      "title": "咖啡第二杯半价",
+      "subtitle": "静安 12 家精品咖啡",
+      "tag": "新客专享",
+      "emoji": "☕",
+      "style": "green"
+    },
+    {
+      "id": "b3",
+      "title": "周末亲子时光",
+      "subtitle": "乐园门票立减 40 元",
+      "tag": "周末精选",
+      "emoji": "🎠",
+      "style": "blue"
+    }
+  ],
+  "categories": [
+    { "id": "c1", "name": "美食", "emoji": "🍜", "background": "orange" },
+    { "id": "c2", "name": "咖啡茶饮", "emoji": "☕", "background": "green" },
+    { "id": "c3", "name": "火锅烧烤", "emoji": "🍲", "background": "pink" },
+    { "id": "c4", "name": "丽人美发", "emoji": "💇", "background": "purple" },
+    { "id": "c5", "name": "健身运动", "emoji": "🏋️", "background": "blue" },
+    { "id": "c6", "name": "电影演出", "emoji": "🎬", "background": "orange" },
+    { "id": "c7", "name": "亲子乐园", "emoji": "🎠", "background": "green" },
+    { "id": "c8", "name": "休闲娱乐", "emoji": "🎱", "background": "purple" }
+  ],
+  "flashDeals": [
+    { "merchantId": "m1", "title": "双人本帮菜套餐", "priceYuan": 168, "originalYuan": 236, "tag": "5.9折" },
+    { "merchantId": "m3", "title": "川渝双人火锅", "priceYuan": 128, "originalYuan": 218, "tag": "热卖" },
+    { "merchantId": "m6", "title": "健身体验周卡", "priceYuan": 39, "originalYuan": 99, "tag": "限量" },
+    { "merchantId": "m7", "title": "IMAX 通兑券", "priceYuan": 45, "originalYuan": 68, "tag": "学生价" }
+  ],
+  "hotKeywords": ["火锅", "咖啡", "美发", "健身", "亲子乐园", "电影"],
+  "messages": [
+    {
+      "id": "seed_msg_1",
+      "type": "PROMO",
+      "title": "秋日暖锅季开启",
+      "body": "精选 20 家火锅商户 5 折起，领取优惠券再减 20 元。",
+      "minutesAgo": 25
+    },
+    {
+      "id": "seed_msg_2",
+      "type": "SYSTEM",
+      "title": "定位权限说明",
+      "body": "开启定位后可按距离推荐附近好店，位置信息仅在本地用于计算距离。",
+      "minutesAgo": 180
+    },
+    {
+      "id": "seed_msg_3",
+      "type": "PROMO",
+      "title": "咖啡新客礼",
+      "body": "首次在拾豆咖啡下单可享第二杯半价，活动持续至本月底。",
+      "minutesAgo": 1440
+    },
+    {
+      "id": "seed_msg_4",
+      "type": "SYSTEM",
+      "title": "欢迎来到拾光生活",
+      "body": "在这里发现附近的美食、咖啡、丽人与休闲好去处。",
+      "minutesAgo": 2880
+    }
+  ],
+  "merchants": [
+    {
+      "id": "m1",
+      "name": "巷子口·本帮菜",
+      "category": "food",
+      "categoryLabel": "美食",
+      "coverKey": "cover_food",
+      "rating": 4.8,
+      "ratingCount": 2861,
+      "perCapita": 88,
+      "distanceMeters": 320,
+      "monthlySales": 1260,
+      "tags": ["本帮菜", "江浙菜", "适合聚餐"],
+      "address": "静安区愚园路 218 号 1 层",
+      "phone": "021-6258 3366",
+      "businessHours": "11:00 - 21:30",
+      "latitude": 31.2285,
+      "longitude": 121.4452,
+      "tasteScore": 4.9,
+      "serviceScore": 4.6,
+      "envScore": 4.7,
+      "services": [
+        { "id": "s101", "name": "双人本帮菜套餐", "description": "红烧肉、油爆虾、时蔬、例汤", "priceYuan": 168, "durationMinutes": 60 },
+        { "id": "s102", "name": "四人家庭套餐", "description": "六菜一汤，含招牌红烧肉", "priceYuan": 328, "durationMinutes": 90 },
+        { "id": "s103", "name": "招牌红烧肉", "description": "慢炖两小时，肥而不腻", "priceYuan": 48, "durationMinutes": 0 },
+        { "id": "s104", "name": "清炒时蔬", "description": "当季时令蔬菜", "priceYuan": 28, "durationMinutes": 0 }
+      ],
+      "coupons": [
+        { "id": "cp101", "title": "满 100 减 15", "amountYuan": 15, "thresholdYuan": 100, "expiresInDays": 30 },
+        { "id": "cp102", "title": "满 200 减 40", "amountYuan": 40, "thresholdYuan": 200, "expiresInDays": 20 }
+      ]
+    },
+    {
+      "id": "m2",
+      "name": "拾豆咖啡·静安店",
+      "category": "coffee",
+      "categoryLabel": "咖啡茶饮",
+      "coverKey": "cover_coffee",
+      "rating": 4.7,
+      "ratingCount": 1864,
+      "perCapita": 42,
+      "distanceMeters": 560,
+      "monthlySales": 980,
+      "tags": ["手冲", "精品豆", "安静"],
+      "address": "静安区南京西路 1266 号 2 层",
+      "phone": "021-6217 8820",
+      "businessHours": "08:00 - 20:00",
+      "latitude": 31.2298,
+      "longitude": 121.4485,
+      "tasteScore": 4.8,
+      "serviceScore": 4.6,
+      "envScore": 4.9,
+      "services": [
+        { "id": "s201", "name": "手冲单品", "description": "埃塞俄比亚日晒，花香明显", "priceYuan": 38, "durationMinutes": 10 },
+        { "id": "s202", "name": "燕麦拿铁", "description": "深烘拼配，燕麦奶", "priceYuan": 32, "durationMinutes": 8 },
+        { "id": "s203", "name": "双人下午茶", "description": "两杯饮品 + 两份甜点", "priceYuan": 88, "durationMinutes": 60 }
+      ],
+      "coupons": [
+        { "id": "cp201", "title": "满 60 减 10", "amountYuan": 10, "thresholdYuan": 60, "expiresInDays": 15 }
+      ]
+    },
+    {
+      "id": "m3",
+      "name": "川渝老灶火锅",
+      "category": "hotpot",
+      "categoryLabel": "火锅烧烤",
+      "coverKey": "cover_hotpot",
+      "rating": 4.6,
+      "ratingCount": 4210,
+      "perCapita": 120,
+      "distanceMeters": 1200,
+      "monthlySales": 2100,
+      "tags": ["牛油锅底", "鲜切黄牛肉", "夜宵"],
+      "address": "静安区昌平路 88 号",
+      "phone": "021-6278 9901",
+      "businessHours": "11:00 - 02:00",
+      "latitude": 31.2331,
+      "longitude": 121.4421,
+      "tasteScore": 4.7,
+      "serviceScore": 4.4,
+      "envScore": 4.5,
+      "services": [
+        { "id": "s301", "name": "川渝双人火锅", "description": "牛油鸳鸯锅 + 8 道招牌菜", "priceYuan": 128, "durationMinutes": 90 },
+        { "id": "s302", "name": "四人畅吃套餐", "description": "锅底 + 18 道菜品 + 饮料", "priceYuan": 298, "durationMinutes": 120 },
+        { "id": "s303", "name": "鲜切黄牛肉", "description": "每日现切，限量供应", "priceYuan": 58, "durationMinutes": 0 }
+      ],
+      "coupons": [
+        { "id": "cp301", "title": "满 150 减 25", "amountYuan": 25, "thresholdYuan": 150, "expiresInDays": 25 }
+      ]
+    },
+    {
+      "id": "m4",
+      "name": "青禾轻食沙拉",
+      "category": "food",
+      "categoryLabel": "美食",
+      "coverKey": "cover_food",
+      "rating": 4.5,
+      "ratingCount": 932,
+      "perCapita": 48,
+      "distanceMeters": 850,
+      "monthlySales": 640,
+      "tags": ["轻食", "低卡", "可外带"],
+      "address": "静安区武定路 66 号",
+      "phone": "021-5237 6612",
+      "businessHours": "09:30 - 20:30",
+      "latitude": 31.2269,
+      "longitude": 121.4468,
+      "tasteScore": 4.4,
+      "serviceScore": 4.6,
+      "envScore": 4.5,
+      "services": [
+        { "id": "s401", "name": "鸡胸牛油果沙拉", "description": "约 420 大卡，含油醋汁", "priceYuan": 42, "durationMinutes": 15 },
+        { "id": "s402", "name": "三文鱼藜麦碗", "description": "高蛋白饱腹组合", "priceYuan": 58, "durationMinutes": 15 }
+      ],
+      "coupons": [
+        { "id": "cp401", "title": "满 50 减 8", "amountYuan": 8, "thresholdYuan": 50, "expiresInDays": 12 }
+      ]
+    },
+    {
+      "id": "m5",
+      "name": "木棉造型·美发",
+      "category": "beauty",
+      "categoryLabel": "丽人美发",
+      "coverKey": "cover_beauty",
+      "rating": 4.9,
+      "ratingCount": 1580,
+      "perCapita": 198,
+      "distanceMeters": 430,
+      "monthlySales": 520,
+      "tags": ["资深设计师", "头皮护理", "预约制"],
+      "address": "静安区常德路 800 号 3 层",
+      "phone": "021-6255 7712",
+      "businessHours": "10:00 - 21:00",
+      "latitude": 31.2312,
+      "longitude": 121.4471,
+      "tasteScore": 4.9,
+      "serviceScore": 4.9,
+      "envScore": 4.8,
+      "services": [
+        { "id": "s501", "name": "设计师剪发", "description": "含洗吹造型，资深设计师", "priceYuan": 168, "durationMinutes": 60 },
+        { "id": "s502", "name": "头皮深层护理", "description": "舒缓清洁 + 精华导入", "priceYuan": 288, "durationMinutes": 75 },
+        { "id": "s503", "name": "轻烫造型", "description": "含护理，效果自然", "priceYuan": 588, "durationMinutes": 150 }
+      ],
+      "coupons": [
+        { "id": "cp501", "title": "新客剪发立减 40", "amountYuan": 40, "thresholdYuan": 168, "expiresInDays": 40 }
+      ]
+    },
+    {
+      "id": "m6",
+      "name": "氧动健身工作室",
+      "category": "fitness",
+      "categoryLabel": "健身运动",
+      "coverKey": "cover_fitness",
+      "rating": 4.7,
+      "ratingCount": 764,
+      "perCapita": 99,
+      "distanceMeters": 1500,
+      "monthlySales": 310,
+      "tags": ["一对一私教", "团课", "含淋浴"],
+      "address": "静安区江宁路 1188 号 5 层",
+      "phone": "021-5298 3300",
+      "businessHours": "07:00 - 22:00",
+      "latitude": 31.2365,
+      "longitude": 121.4498,
+      "tasteScore": 4.6,
+      "serviceScore": 4.8,
+      "envScore": 4.7,
+      "services": [
+        { "id": "s601", "name": "健身体验周卡", "description": "7 天内不限次数入场", "priceYuan": 39, "durationMinutes": 0 },
+        { "id": "s602", "name": "私教体验课", "description": "体测 + 60 分钟一对一", "priceYuan": 199, "durationMinutes": 90 },
+        { "id": "s603", "name": "燃脂团课单次", "description": "8 人小班，含器械", "priceYuan": 69, "durationMinutes": 50 }
+      ],
+      "coupons": [
+        { "id": "cp601", "title": "团课立减 20", "amountYuan": 20, "thresholdYuan": 69, "expiresInDays": 18 }
+      ]
+    },
+    {
+      "id": "m7",
+      "name": "星光影城·IMAX",
+      "category": "movie",
+      "categoryLabel": "电影演出",
+      "coverKey": "cover_movie",
+      "rating": 4.8,
+      "ratingCount": 5320,
+      "perCapita": 65,
+      "distanceMeters": 2100,
+      "monthlySales": 3600,
+      "tags": ["IMAX", "杜比全景声", "可停车"],
+      "address": "静安区西藏北路 198 号 6 层",
+      "phone": "021-6386 1122",
+      "businessHours": "10:00 - 24:00",
+      "latitude": 31.2412,
+      "longitude": 121.4587,
+      "tasteScore": 4.9,
+      "serviceScore": 4.7,
+      "envScore": 4.8,
+      "services": [
+        { "id": "s701", "name": "IMAX 通兑券", "description": "2D/3D 通用，节假日可用", "priceYuan": 45, "durationMinutes": 150 },
+        { "id": "s702", "name": "双人观影套餐", "description": "两张通兑券 + 爆米花套餐", "priceYuan": 128, "durationMinutes": 150 }
+      ],
+      "coupons": [
+        { "id": "cp701", "title": "满 90 减 15", "amountYuan": 15, "thresholdYuan": 90, "expiresInDays": 35 }
+      ]
+    },
+    {
+      "id": "m8",
+      "name": "小象亲子乐园",
+      "category": "kids",
+      "categoryLabel": "亲子乐园",
+      "coverKey": "cover_kids",
+      "rating": 4.6,
+      "ratingCount": 1188,
+      "perCapita": 128,
+      "distanceMeters": 1800,
+      "monthlySales": 460,
+      "tags": ["室内乐园", "沙池", "亲子手工"],
+      "address": "静安区大宁路 88 号 4 层",
+      "phone": "021-5633 7788",
+      "businessHours": "09:30 - 20:30",
+      "latitude": 31.2442,
+      "longitude": 121.4532,
+      "tasteScore": 4.5,
+      "serviceScore": 4.7,
+      "envScore": 4.6,
+      "services": [
+        { "id": "s801", "name": "一大一小亲子票", "description": "全天畅玩，含沙池", "priceYuan": 128, "durationMinutes": 0 },
+        { "id": "s802", "name": "亲子手工课", "description": "黏土/绘画二选一", "priceYuan": 68, "durationMinutes": 60 }
+      ],
+      "coupons": [
+        { "id": "cp801", "title": "亲子票立减 40", "amountYuan": 40, "thresholdYuan": 128, "expiresInDays": 22 }
+      ]
+    },
+    {
+      "id": "m9",
+      "name": "半山茶室",
+      "category": "coffee",
+      "categoryLabel": "咖啡茶饮",
+      "coverKey": "cover_coffee",
+      "rating": 4.9,
+      "ratingCount": 642,
+      "perCapita": 108,
+      "distanceMeters": 2600,
+      "monthlySales": 220,
+      "tags": ["新中式茶饮", "包厢", "安静"],
+      "address": "静安区巨鹿路 758 号",
+      "phone": "021-5404 1120",
+      "businessHours": "10:00 - 22:00",
+      "latitude": 31.2198,
+      "longitude": 121.4599,
+      "tasteScore": 4.9,
+      "serviceScore": 4.8,
+      "envScore": 5.0,
+      "services": [
+        { "id": "s901", "name": "双人茶席", "description": "两泡茶 + 四道茶点", "priceYuan": 188, "durationMinutes": 120 },
+        { "id": "s902", "name": "单人品茗", "description": "任选一泡，含茶点", "priceYuan": 88, "durationMinutes": 60 }
+      ],
+      "coupons": []
+    },
+    {
+      "id": "m10",
+      "name": "悦足·SPA",
+      "category": "leisure",
+      "categoryLabel": "休闲娱乐",
+      "coverKey": "cover_beauty",
+      "rating": 4.5,
+      "ratingCount": 986,
+      "perCapita": 168,
+      "distanceMeters": 1100,
+      "monthlySales": 380,
+      "tags": ["足道", "精油SPA", "可预约"],
+      "address": "静安区北京西路 1399 号 2 层",
+      "phone": "021-6288 5520",
+      "businessHours": "12:00 - 24:00",
+      "latitude": 31.2325,
+      "longitude": 121.4512,
+      "tasteScore": 4.4,
+      "serviceScore": 4.6,
+      "envScore": 4.5,
+      "services": [
+        { "id": "s1001", "name": "足道 60 分钟", "description": "中药泡脚 + 肩颈放松", "priceYuan": 138, "durationMinutes": 60 },
+        { "id": "s1002", "name": "精油全身 SPA", "description": "90 分钟，含热石", "priceYuan": 298, "durationMinutes": 90 }
+      ],
+      "coupons": [
+        { "id": "cp1001", "title": "满 200 减 30", "amountYuan": 30, "thresholdYuan": 200, "expiresInDays": 28 }
+      ]
+    },
+    {
+      "id": "m11",
+      "name": "炉边烧烤·深夜食堂",
+      "category": "hotpot",
+      "categoryLabel": "火锅烧烤",
+      "coverKey": "cover_hotpot",
+      "rating": 4.4,
+      "ratingCount": 2054,
+      "perCapita": 95,
+      "distanceMeters": 720,
+      "monthlySales": 1480,
+      "tags": ["炭火烧烤", "深夜营业", "精酿"],
+      "address": "静安区胶州路 305 号",
+      "phone": "021-6217 0098",
+      "businessHours": "17:00 - 03:00",
+      "latitude": 31.2277,
+      "longitude": 121.4409,
+      "tasteScore": 4.5,
+      "serviceScore": 4.3,
+      "envScore": 4.3,
+      "services": [
+        { "id": "s1101", "name": "双人烧烤套餐", "description": "12 串 + 主食 + 精酿两杯", "priceYuan": 158, "durationMinutes": 90 },
+        { "id": "s1102", "name": "烤羊肉串（10 串）", "description": "内蒙羔羊，现穿现烤", "priceYuan": 48, "durationMinutes": 20 }
+      ],
+      "coupons": [
+        { "id": "cp1101", "title": "满 100 减 15", "amountYuan": 15, "thresholdYuan": 100, "expiresInDays": 10 }
+      ]
+    },
+    {
+      "id": "m12",
+      "name": "拾光烘焙工坊",
+      "category": "food",
+      "categoryLabel": "美食",
+      "coverKey": "cover_food",
+      "rating": 4.7,
+      "ratingCount": 845,
+      "perCapita": 56,
+      "distanceMeters": 380,
+      "monthlySales": 720,
+      "tags": ["现烤面包", "亲子DIY", "低糖"],
+      "address": "静安区新闸路 1000 号",
+      "phone": "021-6258 1188",
+      "businessHours": "08:00 - 21:00",
+      "latitude": 31.2309,
+      "longitude": 121.4446,
+      "tasteScore": 4.8,
+      "serviceScore": 4.6,
+      "envScore": 4.6,
+      "services": [
+        { "id": "s1201", "name": "双人下午茶套餐", "description": "两杯饮品 + 四款现烤点心", "priceYuan": 78, "durationMinutes": 60 },
+        { "id": "s1202", "name": "亲子烘焙体验", "description": "90 分钟，成品可带走", "priceYuan": 168, "durationMinutes": 90 }
+      ],
+      "coupons": [
+        { "id": "cp1201", "title": "满 80 减 12", "amountYuan": 12, "thresholdYuan": 80, "expiresInDays": 16 }
+      ]
+    }
+  ]
+}
