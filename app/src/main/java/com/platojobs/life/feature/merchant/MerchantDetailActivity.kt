@@ -4,9 +4,11 @@ import android.content.Context
 import android.content.Intent
 import android.net.Uri
 import android.os.Bundle
+import android.text.InputFilter
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import android.widget.EditText
 import android.widget.LinearLayout
 import android.widget.RadioButton
 import android.widget.RadioGroup
@@ -429,6 +431,30 @@ class MerchantDetailActivity : AppCompatActivity() {
             ).apply { topMargin = dp(8) }
         )
 
+        // 备注：选填，随订单保存并展示在订单详情
+        val remarkInput = EditText(this).apply {
+            hint = getString(R.string.merchant_remark_hint)
+            setTextColor(onSurface)
+            setHintTextColor(muted)
+            textSize = 14f
+            filters = arrayOf(InputFilter.LengthFilter(50))
+            setSingleLine(true)
+            setPadding(dp(14), dp(12), dp(14), dp(12))
+            background = ContextCompat.getDrawable(
+                this@MerchantDetailActivity, R.drawable.bg_edit_text
+            )
+        }
+        dialogContent.addView(
+            TextView(this).apply {
+                text = getString(R.string.merchant_remark_title)
+                setTextColor(onSurface)
+                textSize = 13f
+                setTypeface(typeface, android.graphics.Typeface.BOLD)
+                setPadding(0, dp(12), 0, dp(8))
+            }
+        )
+        dialogContent.addView(remarkInput)
+
         dialogContent.addView(dialogDivider())
 
         val summary = merchant.services
@@ -541,7 +567,12 @@ class MerchantDetailActivity : AppCompatActivity() {
                     return@setOnClickListener
                 }
                 dialog.dismiss()
-                submitOrder(selectedCoupon, address, selectedAppointmentAt)
+                submitOrder(
+                    selectedCoupon,
+                    address,
+                    selectedAppointmentAt,
+                    remarkInput.text?.toString().orEmpty().trim()
+                )
             }
         }
         dialog.show()
@@ -578,7 +609,12 @@ class MerchantDetailActivity : AppCompatActivity() {
 
     private fun dp(value: Int): Int = (value * resources.displayMetrics.density).toInt()
 
-    private fun submitOrder(coupon: UserCoupon?, address: Address, appointmentAt: Long) {
+    private fun submitOrder(
+        coupon: UserCoupon?,
+        address: Address,
+        appointmentAt: Long,
+        remark: String
+    ) {
         lifecycleScope.launch {
             val order = try {
                 viewModel.createOrder(
@@ -586,7 +622,7 @@ class MerchantDetailActivity : AppCompatActivity() {
                     contactPhone = address.phone,
                     contactAddress = "${address.region} ${address.detail}".trim(),
                     appointmentAt = appointmentAt,
-                    note = getString(R.string.order_detail_remark_value),
+                    note = remark.ifBlank { getString(R.string.order_detail_remark_value) },
                     coupon = coupon
                 )
             } catch (e: IllegalStateException) {
