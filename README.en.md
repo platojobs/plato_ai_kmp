@@ -11,7 +11,7 @@ A single-module Android sample app for local life services: browse merchants, se
 | Home `HomeFragment` | Auto-scrolling banners, 8 category entries, flash deals, merchant recommendations, pull-to-refresh, offline notice |
 | Nearby `NearbyFragment` | Requests location permission, computes distances, sorts by default/distance/rating/sales, degrades when permission is denied |
 | Orders `OrdersFragment` | Filters all/pending payment/to be used/completed/canceled orders, inline actions, pull-to-refresh; paid, unused orders can request a refund; payment lets you choose WeChat Pay/Alipay/balance |
-| Order detail `OrderDetailActivity` | Status card, line items, amounts and discount, contact info, appointment time, payment method, status timeline; pay/cancel/complete/refund/order again/review; order again refills the previous items |
+| Order detail `OrderDetailActivity` | Status card, redemption code (QR + 6-digit number), line items, amounts and discount, contact info, appointment time, payment method, status timeline; pay/cancel/complete/refund/order again/review; order again refills the previous items |
 | Messages `MessagesFragment` | System and promotional messages; unread count is shown as a bottom-navigation badge |
 | Profile `ProfileFragment` | Nickname editing, favorites, coupons, addresses, privacy/settings entries, summary counts |
 | Merchant detail `MerchantDetailActivity` | Radial rating, tag flow, user reviews, service quantity stepper, coupon claiming, contact address and appointment time selection at checkout, bottom checkout bar |
@@ -67,6 +67,7 @@ The repository currently has no `src/test` or `src/androidTest` cases. `junit:ju
 | Key-value storage | DataStore Preferences 1.2.1, file name `life_prefs` |
 | Networking | Retrofit 2.11.0 + Moshi 1.15.2 + OkHttp 4.12.0 |
 | Images | Coil 2.7.0 |
+| Redemption code | ZXing core 3.5.3 (local QR rendering, no network) |
 | Dependency injection | Hand-written `AppContainer`; no Hilt/Koin |
 | Navigation | Single Activity with multiple Fragments; `MainActivity` manages the 5 main tabs with `add/hide/show`; no Navigation component |
 
@@ -130,6 +131,8 @@ Order creation writes the order and marks the coupon as used in one transaction.
 Checkout also lets you pick an appointment time: the default is "arrive ASAP", or you can book a 30-minute slot within the next 7 days based on the merchant's business hours (overnight ranges such as `17:00 - 03:00` are supported, and today only shows slots at least 30 minutes away). The appointment is stored on the order and shown in the order list, the "appointment time" row and "to be used" hint on order detail, and the payment-success message.
 
 "Pay" opens a shared payment-method dialog (WeChat Pay / Alipay / balance) used by both the order list and order detail. Payment is simulated locally with no real charge; the chosen method is stored on the order after payment and shown on order detail and in the payment-success message.
+
+Paid, unused orders show a "redemption code" card at the top of order detail: both the QR payload and the 6-digit code are derived deterministically from the order id (`SHIGUANG|ORDER|<id>|<code>`), so nothing extra is stored. The QR is rendered locally with ZXing and works offline.
 
 Paid but unused orders can request a refund: the status becomes "Refunded" (shown under the "Canceled" filter), the occupied coupon is returned automatically, and a refund notification is added to the message center. Refunds are simulated locally; no real refund service is called.
 

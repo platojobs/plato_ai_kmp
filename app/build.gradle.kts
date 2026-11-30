@@ -99,6 +99,7 @@ dependencies {
     implementation(libs.kotlinx.coroutines.android)
 
     implementation(libs.coil)
+    implementation(libs.zxing.core)
 
     testImplementation(libs.junit)
 }

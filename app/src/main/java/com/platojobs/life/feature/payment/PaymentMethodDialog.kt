@@ -15,7 +15,7 @@ import com.platojobs.life.R
 import com.platojobs.life.core.util.Formatters
 
 /** 支付方式：本地模拟，仅记录用户选择，不发起真实扣款。 */
-enum class PaymentMethod(@StringRes val labelRes: Int) {
+enum class PaymentMethod(@param:StringRes val labelRes: Int) {
     WECHAT(R.string.payment_method_wechat),
     ALIPAY(R.string.payment_method_alipay),
     BALANCE(R.string.payment_method_balance);

@@ -187,6 +187,10 @@ class OrderDetailActivity : AppCompatActivity() {
     private fun buildContent(order: Order, review: Review?) {
         content.removeAllViews()
         content.addView(statusCard(order))
+        if (order.status == OrderStatus.ONGOING) {
+            content.addView(spacer(12))
+            content.addView(verificationCard(order))
+        }
         content.addView(spacer(12))
         content.addView(itemsCard(order))
         content.addView(spacer(12))
@@ -246,6 +250,54 @@ class OrderDetailActivity : AppCompatActivity() {
         inner.addView(status)
         inner.addView(hint)
         inner.addView(amount)
+        card.addView(inner)
+        return card
+    }
+
+    private fun verificationCard(order: Order): View {
+        val card = card()
+        val inner = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            gravity = Gravity.CENTER_HORIZONTAL
+            setPadding(dp(18), dp(18), dp(18), dp(18))
+        }
+        inner.addView(
+            TextView(this).apply {
+                text = getString(R.string.order_detail_verify_title)
+                setTextColor(onSurface)
+                textSize = 16f
+                setTypeface(typeface, Typeface.BOLD)
+            }
+        )
+        inner.addView(
+            TextView(this).apply {
+                text = getString(R.string.order_detail_verify_hint)
+                setTextColor(muted)
+                textSize = 12f
+                setPadding(0, dp(4), 0, 0)
+            }
+        )
+        val qrSize = dp(168)
+        inner.addView(
+            ImageView(this).apply {
+                setImageBitmap(OrderCode.qrBitmap(order.id, qrSize))
+                contentDescription = getString(R.string.order_detail_verify_title)
+                scaleType = ImageView.ScaleType.FIT_CENTER
+                layoutParams = LinearLayout.LayoutParams(qrSize, qrSize).apply {
+                    topMargin = dp(14)
+                }
+            }
+        )
+        inner.addView(
+            TextView(this).apply {
+                text = OrderCode.sixDigits(order.id).chunked(3).joinToString(" ")
+                setTextColor(primary)
+                textSize = 26f
+                setTypeface(typeface, Typeface.BOLD)
+                letterSpacing = 0.12f
+                setPadding(0, dp(10), 0, 0)
+            }
+        )
         card.addView(inner)
         return card
     }
