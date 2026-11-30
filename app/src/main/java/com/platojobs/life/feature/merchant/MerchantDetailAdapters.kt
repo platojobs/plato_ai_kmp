@@ -9,9 +9,11 @@ import androidx.recyclerview.widget.ListAdapter
 import androidx.recyclerview.widget.RecyclerView
 import com.platojobs.life.R
 import com.platojobs.life.core.model.Coupon
+import com.platojobs.life.core.model.Review
 import com.platojobs.life.core.model.ServiceItem
 import com.platojobs.life.core.util.Formatters
 import com.platojobs.life.databinding.ItemCouponMerchantBinding
+import com.platojobs.life.databinding.ItemReviewBinding
 import com.platojobs.life.databinding.ItemServiceBinding
 
 class ServiceAdapter(
@@ -46,6 +48,39 @@ class ServiceAdapter(
     }
 
     class VH(val binding: ItemServiceBinding) : RecyclerView.ViewHolder(binding.root)
+}
+
+/** 商家详情页的本地评价列表。 */
+class ReviewAdapter : ListAdapter<Review, ReviewAdapter.VH>(diff) {
+
+    override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): VH =
+        VH(ItemReviewBinding.inflate(LayoutInflater.from(parent.context), parent, false))
+
+    override fun onBindViewHolder(holder: VH, position: Int) {
+        holder.bind(getItem(position))
+    }
+
+    class VH(private val binding: ItemReviewBinding) : RecyclerView.ViewHolder(binding.root) {
+        fun bind(review: Review) {
+            val context = binding.root.context
+            binding.tvStars.text = "★★★★★".take(review.rating) +
+                "☆☆☆☆☆".take(5 - review.rating)
+            binding.tvContent.text = review.content.ifBlank {
+                context.getString(R.string.review_only_rating)
+            }
+            binding.tvDate.text = Formatters.dateTime(review.createdAt)
+        }
+    }
+
+    companion object {
+        private val diff = object : DiffUtil.ItemCallback<Review>() {
+            override fun areItemsTheSame(oldItem: Review, newItem: Review) =
+                oldItem.orderId == newItem.orderId
+
+            override fun areContentsTheSame(oldItem: Review, newItem: Review) =
+                oldItem == newItem
+        }
+    }
 }
 
 data class CouponRow(val coupon: Coupon, val claimed: Boolean)

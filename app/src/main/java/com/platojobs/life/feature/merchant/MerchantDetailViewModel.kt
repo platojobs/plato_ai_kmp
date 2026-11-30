@@ -6,11 +6,13 @@ import com.platojobs.life.core.data.AddressRepository
 import com.platojobs.life.core.data.CouponRepository
 import com.platojobs.life.core.data.MerchantRepository
 import com.platojobs.life.core.data.OrderRepository
+import com.platojobs.life.core.data.ReviewRepository
 import com.platojobs.life.core.model.Address
 import com.platojobs.life.core.model.Coupon
 import com.platojobs.life.core.model.Merchant
 import com.platojobs.life.core.model.Order
 import com.platojobs.life.core.model.OrderItem
+import com.platojobs.life.core.model.Review
 import com.platojobs.life.core.model.UserCoupon
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -25,7 +27,8 @@ data class MerchantDetailUiState(
     val claimedCouponIds: Set<String> = emptySet(),
     val coupons: List<UserCoupon> = emptyList(),
     val addresses: List<Address> = emptyList(),
-    val selectedAddressId: Long? = null
+    val selectedAddressId: Long? = null,
+    val reviews: List<Review> = emptyList()
 ) {
     /** 结算时使用的联系地址：手动选择优先，否则默认地址，再否则第一条。 */
     val selectedAddress: Address?
@@ -53,7 +56,8 @@ class MerchantDetailViewModel(
     private val merchantRepository: MerchantRepository,
     private val couponRepository: CouponRepository,
     private val orderRepository: OrderRepository,
-    private val addressRepository: AddressRepository
+    private val addressRepository: AddressRepository,
+    private val reviewRepository: ReviewRepository
 ) : ViewModel() {
 
     private val cart = MutableStateFlow<Map<String, Int>>(emptyMap())
@@ -64,7 +68,7 @@ class MerchantDetailViewModel(
         selectedAddressId
     ) { addresses, selectedId -> addresses to selectedId }
 
-    val state: StateFlow<MerchantDetailUiState> = combine(
+    private val baseState = combine(
         merchantRepository.observeMerchant(merchantId),
         cart,
         couponRepository.observeClaimedIds(),
@@ -79,6 +83,13 @@ class MerchantDetailViewModel(
             addresses = addresses,
             selectedAddressId = selectedId
         )
+    }
+
+    val state: StateFlow<MerchantDetailUiState> = combine(
+        baseState,
+        reviewRepository.observeMerchantReviews(merchantId)
+    ) { base, reviews ->
+        base.copy(reviews = reviews)
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), MerchantDetailUiState())
 
     fun changeQuantity(serviceId: String, delta: Int) {

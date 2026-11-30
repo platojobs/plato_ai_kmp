@@ -33,6 +33,7 @@ import com.platojobs.life.R
 import com.platojobs.life.core.di.appContainer
 import com.platojobs.life.core.model.Order
 import com.platojobs.life.core.model.OrderStatus
+import com.platojobs.life.core.model.Review
 import com.platojobs.life.core.ui.applySystemBarPadding
 import com.platojobs.life.core.ui.loadCover
 import com.platojobs.life.core.ui.orderStatusColor
@@ -42,6 +43,8 @@ import com.platojobs.life.core.ui.view.OrderTimelineView
 import com.platojobs.life.core.ui.viewModelFactory
 import com.platojobs.life.core.util.Formatters
 import com.platojobs.life.feature.merchant.MerchantDetailActivity
+import com.platojobs.life.feature.review.ReviewDialog
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.launch
 
 /**
@@ -61,7 +64,8 @@ class OrderDetailActivity : AppCompatActivity() {
                 orderId,
                 container.orderRepository,
                 container.messageRepository,
-                container.notificationHelper
+                container.notificationHelper,
+                container.reviewRepository
             )
         }
     }
@@ -71,6 +75,7 @@ class OrderDetailActivity : AppCompatActivity() {
     private lateinit var content: LinearLayout
     private lateinit var bottomBar: LinearLayout
     private var renderedStatus: String? = null
+    private var renderedReview: Review? = null
 
     private val surface: Int get() = ContextCompat.getColor(this, R.color.surface)
     private val bg: Int get() = ContextCompat.getColor(this, R.color.background)
@@ -160,28 +165,34 @@ class OrderDetailActivity : AppCompatActivity() {
     private fun collectOrder() {
         lifecycleScope.launch {
             repeatOnLifecycle(Lifecycle.State.STARTED) {
-                viewModel.order.collect { order ->
-                    if (order == null) return@collect
-                    render(order)
-                }
+                combine(viewModel.order, viewModel.review) { order, review -> order to review }
+                    .collect { (order, review) ->
+                        if (order == null) return@collect
+                        render(order, review)
+                    }
             }
         }
     }
 
-    private fun render(order: Order) {
-        if (renderedStatus == order.status) return
+    private fun render(order: Order, review: Review?) {
+        if (renderedStatus == order.status && renderedReview == review) return
         renderedStatus = order.status
-        buildContent(order)
-        buildBottomBar(order)
+        renderedReview = review
+        buildContent(order, review)
+        buildBottomBar(order, review)
     }
 
-    private fun buildContent(order: Order) {
+    private fun buildContent(order: Order, review: Review?) {
         content.removeAllViews()
         content.addView(statusCard(order))
         content.addView(spacer(12))
         content.addView(itemsCard(order))
         content.addView(spacer(12))
         content.addView(infoCard(order))
+        if (order.status == OrderStatus.DONE && review != null) {
+            content.addView(spacer(12))
+            content.addView(reviewCard(review))
+        }
         content.addView(spacer(12))
         content.addView(timelineCard(order))
     }
@@ -370,6 +381,65 @@ class OrderDetailActivity : AppCompatActivity() {
         return card
     }
 
+    private fun reviewCard(review: Review): View {
+        val card = card()
+        val inner = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(dp(16), dp(16), dp(16), dp(16))
+        }
+        val header = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+        }
+        val title = TextView(this).apply {
+            text = getString(R.string.order_detail_my_review)
+            setTextColor(onSurface)
+            textSize = 15f
+            setTypeface(typeface, Typeface.BOLD)
+            layoutParams = LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f)
+        }
+        val time = TextView(this).apply {
+            text = Formatters.dateTime(review.createdAt)
+            setTextColor(muted)
+            textSize = 12f
+        }
+        header.addView(title)
+        header.addView(time)
+        inner.addView(header)
+
+        val stars = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            setPadding(0, dp(8), 0, 0)
+        }
+        repeat(5) { index ->
+            stars.addView(
+                TextView(this).apply {
+                    text = "★"
+                    textSize = 18f
+                    setTextColor(
+                        ContextCompat.getColor(
+                            this@OrderDetailActivity,
+                            if (index < review.rating) R.color.star else R.color.outline
+                        )
+                    )
+                }
+            )
+        }
+        inner.addView(stars)
+
+        inner.addView(
+            TextView(this).apply {
+                text = review.content.ifBlank { getString(R.string.review_only_rating) }
+                setTextColor(onSurface)
+                textSize = 14f
+                setLineSpacing(dp(3).toFloat(), 1f)
+                setPadding(0, dp(8), 0, 0)
+            }
+        )
+        card.addView(inner)
+        return card
+    }
+
     private fun timelineCard(order: Order): View {
         val card = card()
         val inner = LinearLayout(this).apply {
@@ -444,7 +514,7 @@ class OrderDetailActivity : AppCompatActivity() {
         return row
     }
 
-    private fun buildBottomBar(order: Order) {
+    private fun buildBottomBar(order: Order, review: Review?) {
         bottomBar.removeAllViews()
         val actions = when (order.status) {
             OrderStatus.PENDING -> listOf(
@@ -452,6 +522,10 @@ class OrderDetailActivity : AppCompatActivity() {
                 getString(R.string.orders_pay) to true
             )
             OrderStatus.ONGOING -> listOf(getString(R.string.orders_confirm_use) to true)
+            OrderStatus.DONE -> buildList {
+                add(getString(R.string.orders_again) to false)
+                if (review == null) add(getString(R.string.orders_review) to true)
+            }
             else -> listOf(getString(R.string.orders_again) to false)
         }
         bottomBar.isVisible = actions.isNotEmpty()
@@ -520,6 +594,16 @@ class OrderDetailActivity : AppCompatActivity() {
             OrderStatus.ONGOING -> {
                 viewModel.complete()
                 toast(getString(R.string.orders_use_success))
+            }
+            OrderStatus.DONE -> {
+                if (label == getString(R.string.orders_review)) {
+                    ReviewDialog.show(this, order.merchantName) { rating, content ->
+                        viewModel.submitReview(rating, content)
+                        toast(getString(R.string.review_submitted))
+                    }
+                } else {
+                    MerchantDetailActivity.start(this, order.merchantId)
+                }
             }
             else -> {
                 MerchantDetailActivity.start(this, order.merchantId)

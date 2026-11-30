@@ -12,11 +12,13 @@ import com.platojobs.life.core.db.dao.CouponDao
 import com.platojobs.life.core.db.dao.MerchantDao
 import com.platojobs.life.core.db.dao.MessageDao
 import com.platojobs.life.core.db.dao.OrderDao
+import com.platojobs.life.core.db.dao.ReviewDao
 import com.platojobs.life.core.db.entity.AddressEntity
 import com.platojobs.life.core.db.entity.ContentCacheEntity
 import com.platojobs.life.core.db.entity.MerchantEntity
 import com.platojobs.life.core.db.entity.MessageEntity
 import com.platojobs.life.core.db.entity.OrderEntity
+import com.platojobs.life.core.db.entity.ReviewEntity
 import com.platojobs.life.core.db.entity.UserCouponEntity
 
 @Database(
@@ -26,9 +28,10 @@ import com.platojobs.life.core.db.entity.UserCouponEntity
         MessageEntity::class,
         UserCouponEntity::class,
         AddressEntity::class,
+        ReviewEntity::class,
         ContentCacheEntity::class
     ],
-    version = 3,
+    version = 4,
     exportSchema = true
 )
 abstract class AppDatabase : RoomDatabase() {
@@ -37,6 +40,7 @@ abstract class AppDatabase : RoomDatabase() {
     abstract fun messageDao(): MessageDao
     abstract fun couponDao(): CouponDao
     abstract fun addressDao(): AddressDao
+    abstract fun reviewDao(): ReviewDao
     abstract fun contentCacheDao(): ContentCacheDao
 
     companion object {
@@ -58,9 +62,28 @@ abstract class AppDatabase : RoomDatabase() {
             }
         }
 
+        /** 新增订单评价表。 */
+        private val MIGRATION_3_4 = object : Migration(3, 4) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL(
+                    "CREATE TABLE IF NOT EXISTS `reviews` (" +
+                        "`orderId` TEXT NOT NULL, " +
+                        "`merchantId` TEXT NOT NULL, " +
+                        "`rating` INTEGER NOT NULL, " +
+                        "`content` TEXT NOT NULL, " +
+                        "`createdAt` INTEGER NOT NULL, " +
+                        "PRIMARY KEY(`orderId`))"
+                )
+                db.execSQL(
+                    "CREATE INDEX IF NOT EXISTS `index_reviews_merchantId` " +
+                        "ON `reviews` (`merchantId`)"
+                )
+            }
+        }
+
         fun build(context: Context): AppDatabase =
             Room.databaseBuilder(context, AppDatabase::class.java, "life.db")
-                .addMigrations(MIGRATION_1_2, MIGRATION_2_3)
+                .addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4)
                 .build()
     }
 }

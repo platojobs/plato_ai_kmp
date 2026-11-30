@@ -94,6 +94,16 @@ data class AddressEntity(
     val updatedAt: Long
 )
 
+/** 订单评价，一笔订单最多一条，因此以 orderId 作为主键。 */
+@Entity(tableName = "reviews", indices = [Index("merchantId")])
+data class ReviewEntity(
+    @PrimaryKey val orderId: String,
+    val merchantId: String,
+    val rating: Int,
+    val content: String,
+    val createdAt: Long
+)
+
 /**
  * 首页运营内容（Banner / 品类 / 限时好价 / 热词）的本地缓存，按 key 存放 JSON。
  */

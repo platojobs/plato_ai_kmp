@@ -10,6 +10,7 @@ import com.platojobs.life.core.db.entity.ContentCacheEntity
 import com.platojobs.life.core.db.entity.MerchantEntity
 import com.platojobs.life.core.db.entity.MessageEntity
 import com.platojobs.life.core.db.entity.OrderEntity
+import com.platojobs.life.core.db.entity.ReviewEntity
 import com.platojobs.life.core.db.entity.UserCouponEntity
 import kotlinx.coroutines.flow.Flow
 
@@ -143,6 +144,21 @@ interface AddressDao {
 
     @Query("SELECT COUNT(*) FROM addresses")
     fun observeCount(): Flow<Int>
+}
+
+@Dao
+interface ReviewDao {
+    @Query("SELECT * FROM reviews WHERE merchantId = :merchantId ORDER BY createdAt DESC")
+    fun observeByMerchant(merchantId: String): Flow<List<ReviewEntity>>
+
+    @Query("SELECT * FROM reviews WHERE orderId = :orderId")
+    fun observeByOrder(orderId: String): Flow<ReviewEntity?>
+
+    @Query("SELECT orderId FROM reviews")
+    fun observeReviewedOrderIds(): Flow<List<String>>
+
+    @Insert(onConflict = OnConflictStrategy.IGNORE)
+    suspend fun insert(review: ReviewEntity): Long
 }
 
 @Dao

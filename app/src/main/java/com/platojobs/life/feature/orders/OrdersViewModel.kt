@@ -4,6 +4,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.platojobs.life.core.data.MessageRepository
 import com.platojobs.life.core.data.OrderRepository
+import com.platojobs.life.core.data.ReviewRepository
 import com.platojobs.life.core.data.SeedRepository
 import com.platojobs.life.core.model.Order
 import com.platojobs.life.core.model.OrderStatus
@@ -20,14 +21,17 @@ enum class OrderFilter { ALL, PENDING, ONGOING, DONE, CANCELED }
 data class OrdersUiState(
     val orders: List<Order> = emptyList(),
     val filter: OrderFilter = OrderFilter.ALL,
-    val refreshing: Boolean = false
+    val refreshing: Boolean = false,
+    /** 已评价过的订单编号，用于在列表中切换「去评价 / 再来一单」。 */
+    val reviewedOrderIds: Set<String> = emptySet()
 )
 
 class OrdersViewModel(
     private val orderRepository: OrderRepository,
     private val messageRepository: MessageRepository,
     private val notificationHelper: NotificationHelper,
-    private val seedRepository: SeedRepository
+    private val seedRepository: SeedRepository,
+    private val reviewRepository: ReviewRepository
 ) : ViewModel() {
 
     private val filter = MutableStateFlow(OrderFilter.ALL)
@@ -36,8 +40,9 @@ class OrdersViewModel(
     val state: StateFlow<OrdersUiState> = combine(
         orderRepository.observeOrders(),
         filter,
-        refreshing
-    ) { orders, currentFilter, isRefreshing ->
+        refreshing,
+        reviewRepository.observeReviewedOrderIds()
+    ) { orders, currentFilter, isRefreshing, reviewedOrderIds ->
         val status = when (currentFilter) {
             OrderFilter.PENDING -> OrderStatus.PENDING
             OrderFilter.ONGOING -> OrderStatus.ONGOING
@@ -48,7 +53,8 @@ class OrdersViewModel(
         OrdersUiState(
             orders = if (status == null) orders else orders.filter { it.status == status },
             filter = currentFilter,
-            refreshing = isRefreshing
+            refreshing = isRefreshing,
+            reviewedOrderIds = reviewedOrderIds
         )
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), OrdersUiState())
 
@@ -78,6 +84,12 @@ class OrdersViewModel(
     fun complete(order: Order) {
         viewModelScope.launch {
             orderRepository.updateStatus(order.id, OrderStatus.DONE)
+        }
+    }
+
+    fun submitReview(order: Order, rating: Int, content: String) {
+        viewModelScope.launch {
+            reviewRepository.submit(order.id, order.merchantId, rating, content)
         }
     }
 

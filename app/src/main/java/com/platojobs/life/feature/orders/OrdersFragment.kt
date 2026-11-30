@@ -22,6 +22,7 @@ import com.platojobs.life.core.util.Formatters
 import com.platojobs.life.databinding.FragmentOrdersBinding
 import com.platojobs.life.feature.merchant.MerchantDetailActivity
 import com.platojobs.life.feature.orderdetail.OrderDetailActivity
+import com.platojobs.life.feature.review.ReviewDialog
 import kotlinx.coroutines.launch
 
 class OrdersFragment : BaseFragment<FragmentOrdersBinding>() {
@@ -34,7 +35,8 @@ class OrdersFragment : BaseFragment<FragmentOrdersBinding>() {
                 container.orderRepository,
                 container.messageRepository,
                 container.notificationHelper,
-                container.seedRepository
+                container.seedRepository,
+                container.reviewRepository
             )
         }
     }
@@ -88,7 +90,11 @@ class OrdersFragment : BaseFragment<FragmentOrdersBinding>() {
         viewLifecycleOwner.lifecycleScope.launch {
             repeatOnLifecycle(Lifecycle.State.STARTED) {
                 viewModel.state.collect { state ->
-                    ordersAdapter.submitList(state.orders)
+                    ordersAdapter.submitList(
+                        state.orders.map { order ->
+                            OrderRow(order, order.id in state.reviewedOrderIds)
+                        }
+                    )
                     binding.swipeRefresh.isRefreshing = state.refreshing
                     binding.emptyState.root.isVisible = state.orders.isEmpty()
                     bindingTabs = true
@@ -109,6 +115,14 @@ class OrdersFragment : BaseFragment<FragmentOrdersBinding>() {
             OrdersAdapter.Action.COMPLETE -> confirmComplete(order)
             OrdersAdapter.Action.AGAIN -> MerchantDetailActivity.start(requireContext(), order.merchantId)
             OrdersAdapter.Action.DETAIL -> OrderDetailActivity.start(requireContext(), order.id)
+            OrdersAdapter.Action.REVIEW -> showReviewDialog(order)
+        }
+    }
+
+    private fun showReviewDialog(order: Order) {
+        ReviewDialog.show(requireContext(), order.merchantName) { rating, content ->
+            viewModel.submitReview(order, rating, content)
+            toast(getString(R.string.review_submitted))
         }
     }
 

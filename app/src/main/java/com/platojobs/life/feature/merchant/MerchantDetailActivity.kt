@@ -55,13 +55,15 @@ class MerchantDetailActivity : AppCompatActivity() {
                 container.merchantRepository,
                 container.couponRepository,
                 container.orderRepository,
-                container.addressRepository
+                container.addressRepository,
+                container.reviewRepository
             )
         }
     }
 
     private lateinit var servicesAdapter: ServiceAdapter
     private lateinit var couponsAdapter: MerchantCouponAdapter
+    private lateinit var reviewAdapter: ReviewAdapter
     private var currentMerchant: Merchant? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -101,6 +103,13 @@ class MerchantDetailActivity : AppCompatActivity() {
             adapter = couponsAdapter
             isNestedScrollingEnabled = false
         }
+
+        reviewAdapter = ReviewAdapter()
+        binding.rvReviews.apply {
+            layoutManager = LinearLayoutManager(this@MerchantDetailActivity)
+            adapter = reviewAdapter
+            isNestedScrollingEnabled = false
+        }
     }
 
     private fun collectState() {
@@ -116,6 +125,13 @@ class MerchantDetailActivity : AppCompatActivity() {
                     )
                     binding.rvCoupons.isVisible = merchant.coupons.isNotEmpty()
                     binding.tvCouponsTitle.isVisible = merchant.coupons.isNotEmpty()
+                    reviewAdapter.submitList(state.reviews)
+                    binding.tvReviewsTitle.isVisible = state.reviews.isNotEmpty()
+                    binding.rvReviews.isVisible = state.reviews.isNotEmpty()
+                    binding.tvReviewsTitle.text = getString(
+                        R.string.merchant_reviews_count,
+                        state.reviews.size
+                    )
                     binding.tvSelectedCount.text = getString(
                         R.string.merchant_selected,
                         state.itemCount

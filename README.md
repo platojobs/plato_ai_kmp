@@ -11,10 +11,10 @@
 | 首页 `HomeFragment` | Banner 自动轮播、8 个品类入口、限时好价、商家推荐、下拉刷新、离线提示 |
 | 附近 `NearbyFragment` | 申请定位权限，按位置计算距离并排序；支持综合/距离/评分/销量排序，未授权时降级 |
 | 订单 `OrdersFragment` | 全部/待付款/待使用/已完成/已取消筛选，列表操作与下拉刷新 |
-| 订单详情 `OrderDetailActivity` | 状态卡片、商品明细、金额与优惠、联系方式、订单进度时间轴；支付/取消/完成/再来一单 |
+| 订单详情 `OrderDetailActivity` | 状态卡片、商品明细、金额与优惠、联系方式、订单进度时间轴；支付/取消/完成/再来一单/评价 |
 | 消息 `MessagesFragment` | 系统/活动消息列表，未读数量显示在底部导航角标 |
 | 我的 `ProfileFragment` | 修改昵称、收藏、优惠券、地址、隐私/设置入口、统计信息 |
-| 商家详情 `MerchantDetailActivity` | 环形评分、标签流、服务加减购、优惠券领取、结算时选择联系地址、底部结算栏 |
+| 商家详情 `MerchantDetailActivity` | 环形评分、标签流、用户评价、服务加减购、优惠券领取、结算时选择联系地址、底部结算栏 |
 | 搜索 `SearchActivity` | 热词、搜索历史、实时匹配商家 |
 | 收藏/优惠券/地址 | 收藏列表、用户券列表（可使用/已使用/已过期）、地址增删改与默认地址 |
 | 设置/政策 `SettingsActivity` / `PolicyActivity` | 通知与定位权限状态、图片缓存清理、隐私政策与用户协议（本地 HTML） |
@@ -61,7 +61,7 @@ Debug APK 输出在 `app/build/outputs/apk/debug/`。也可以直接用 Android 
 | 基础组件 | core-ktx 1.17.0、AppCompat 1.7.1、Fragment 1.8.9、Activity 1.11.0、ConstraintLayout 2.1.0 |
 | 列表与容器 | RecyclerView 1.4.0、ViewPager2 1.0.0、SwipeRefreshLayout 1.1.0 |
 | 生命周期与协程 | Lifecycle 2.9.4、kotlinx-coroutines-android 1.10.2 |
-| 本地数据库 | Room 2.8.5（KSP），数据库 `life.db`，版本 2，schema 导出到 `app/schemas` |
+| 本地数据库 | Room 2.8.5（KSP），数据库 `life.db`，版本 4，schema 导出到 `app/schemas` |
 | 键值存储 | DataStore Preferences 1.2.1，文件名 `life_prefs` |
 | 网络 | Retrofit 2.11.0 + Moshi 1.15.2 + OkHttp 4.12.0 |
 | 图片 | Coil 2.7.0 |
@@ -111,18 +111,21 @@ app/src/main/
 
 ## 本地数据
 
-Room 数据库 `life.db`（版本 2，含 `MIGRATION_1_2`）包含 6 张表：
+Room 数据库 `life.db`（版本 4，含 `MIGRATION_1_2`、`MIGRATION_2_3`、`MIGRATION_3_4`）包含 7 张表：
 
 - `merchants`：商家、评分、距离、标签、服务与优惠券 JSON
 - `orders`：订单商品、金额、状态、优惠券抵扣字段
 - `messages`：消息与已读状态
 - `user_coupons`：用户券、使用时间、关联订单
 - `addresses`：收货/联系地址
+- `reviews`：订单评价（1~5 星与文字内容），以 `orderId` 为主键，一笔订单最多一条
 - `content_cache`：Banner、品类、限时好价、热词的 JSON 缓存
 
 DataStore `life_prefs` 保存昵称、隐私授权状态（`privacy_accepted`）和最多 8 条搜索历史。
 
 下单时会在同一事务内写入订单并标记优惠券已使用；取消未支付订单会退回优惠券。结算弹窗默认使用默认地址，可切换已保存地址或当场新增，联系人、手机号与联系地址会写入订单并在订单详情展示。支付、取消、完成均为本地状态更新并模拟通知，没有接入真实支付或后端订单服务。
+
+已完成订单可在订单列表或订单详情提交评价：五星评分与最多 200 字的选填内容会写入 `reviews` 表，同一订单只能评价一次。评价会出现在订单详情的「我的评价」卡片和商家详情的「用户评价」区域；已评价订单不再显示「去评价」入口。
 
 ## XML + ViewBinding 与纯代码构建 View
 

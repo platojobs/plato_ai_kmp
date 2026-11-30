@@ -11,10 +11,10 @@ A single-module Android sample app for local life services: browse merchants, se
 | Home `HomeFragment` | Auto-scrolling banners, 8 category entries, flash deals, merchant recommendations, pull-to-refresh, offline notice |
 | Nearby `NearbyFragment` | Requests location permission, computes distances, sorts by default/distance/rating/sales, degrades when permission is denied |
 | Orders `OrdersFragment` | Filters all/pending payment/to be used/completed/canceled orders, inline actions, pull-to-refresh |
-| Order detail `OrderDetailActivity` | Status card, line items, amounts and discount, contact info, status timeline; pay/cancel/complete/order again |
+| Order detail `OrderDetailActivity` | Status card, line items, amounts and discount, contact info, status timeline; pay/cancel/complete/order again/review |
 | Messages `MessagesFragment` | System and promotional messages; unread count is shown as a bottom-navigation badge |
 | Profile `ProfileFragment` | Nickname editing, favorites, coupons, addresses, privacy/settings entries, summary counts |
-| Merchant detail `MerchantDetailActivity` | Radial rating, tag flow, service quantity stepper, coupon claiming, contact address selection at checkout, bottom checkout bar |
+| Merchant detail `MerchantDetailActivity` | Radial rating, tag flow, user reviews, service quantity stepper, coupon claiming, contact address selection at checkout, bottom checkout bar |
 | Search `SearchActivity` | Hot keywords, search history, live merchant matching |
 | Favorites / coupons / addresses | Favorite merchants, user coupons (usable/used/expired), address CRUD and default address |
 | Settings / policy `SettingsActivity` / `PolicyActivity` | Notification and location permission status, image cache clearing, privacy policy and terms from local HTML |
@@ -61,7 +61,7 @@ The repository currently has no `src/test` or `src/androidTest` cases. `junit:ju
 | Base libraries | core-ktx 1.17.0, AppCompat 1.7.1, Fragment 1.8.9, Activity 1.11.0, ConstraintLayout 2.1.0 |
 | Lists and containers | RecyclerView 1.4.0, ViewPager2 1.0.0, SwipeRefreshLayout 1.1.0 |
 | Lifecycle and coroutines | Lifecycle 2.9.4, kotlinx-coroutines-android 1.10.2 |
-| Local database | Room 2.8.5 (KSP), database `life.db`, version 2, schemas exported to `app/schemas` |
+| Local database | Room 2.8.5 (KSP), database `life.db`, version 4, schemas exported to `app/schemas` |
 | Key-value storage | DataStore Preferences 1.2.1, file name `life_prefs` |
 | Networking | Retrofit 2.11.0 + Moshi 1.15.2 + OkHttp 4.12.0 |
 | Images | Coil 2.7.0 |
@@ -111,18 +111,21 @@ Network settings (`ApiClient`): 10-second connect timeout, 15-second read/write 
 
 ## Local data
 
-Room database `life.db` (version 2, with `MIGRATION_1_2`) has 6 tables:
+Room database `life.db` (version 4, with `MIGRATION_1_2`, `MIGRATION_2_3` and `MIGRATION_3_4`) has 7 tables:
 
 - `merchants`: merchant info, rating, distance, tags, services and coupons as JSON
 - `orders`: line items, amount, status, coupon discount fields
 - `messages`: message content and read state
 - `user_coupons`: user coupons, used timestamp, related order
 - `addresses`: contact/delivery addresses
+- `reviews`: order reviews (1-5 stars and text), keyed by `orderId`, at most one per order
 - `content_cache`: JSON cache for banners, categories, flash deals and hot keywords
 
 DataStore `life_prefs` stores the nickname, privacy consent state (`privacy_accepted`) and up to 8 search-history entries.
 
 Order creation writes the order and marks the coupon as used in one transaction. Canceling an unpaid order returns its coupon. The checkout dialog selects the default address, lets you switch between saved addresses or add one inline, and stores the contact name, phone and address on the order for display in order details. Pay, cancel and complete only update local state and simulate notifications; there is no real payment or backend order service.
+
+Completed orders can be reviewed from the order list or order detail. A 1-5 star rating and up to 200 optional characters are written to the `reviews` table, with one review per order. Reviews appear in the "My review" card on order detail and in the "User reviews" section on merchant detail; reviewed orders no longer show the review entry.
 
 ## XML + ViewBinding vs. pure Kotlin view construction
 

@@ -10,6 +10,7 @@ import com.platojobs.life.core.data.MerchantRepository
 import com.platojobs.life.core.data.MessageRepository
 import com.platojobs.life.core.data.OrderRepository
 import com.platojobs.life.core.data.ProfileRepository
+import com.platojobs.life.core.data.ReviewRepository
 import com.platojobs.life.core.data.SeedRepository
 import com.platojobs.life.core.db.AppDatabase
 import com.platojobs.life.core.location.LocationProvider
@@ -50,6 +51,7 @@ class AppContainer(context: Context) {
     val messageRepository = MessageRepository(database.messageDao(), mapper)
     val couponRepository = CouponRepository(database.couponDao())
     val addressRepository = AddressRepository(database.addressDao(), mapper)
+    val reviewRepository = ReviewRepository(database.reviewDao())
 
     val seedRepository = SeedRepository(
         context = appContext,

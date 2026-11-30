@@ -154,6 +154,16 @@ data class OrderItem(
     val quantity: Int
 )
 
+/** 用户对已完成订单的评价，一笔订单最多一条。 */
+data class Review(
+    val orderId: String,
+    val merchantId: String,
+    /** 1~5 星。 */
+    val rating: Int,
+    val content: String,
+    val createdAt: Long
+)
+
 data class Message(
     val id: String,
     val type: String,

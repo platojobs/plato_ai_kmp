@@ -404,6 +404,22 @@
                     android:overScrollMode="never" />
 
                 <TextView
+                    android:id="@+id/tv_reviews_title"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="20dp"
+                    android:text="@string/merchant_reviews"
+                    android:textAppearance="@style/TextAppearance.Life.Section" />
+
+                <androidx.recyclerview.widget.RecyclerView
+                    android:id="@+id/rv_reviews"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="4dp"
+                    android:nestedScrollingEnabled="false"
+                    android:overScrollMode="never" />
+
+                <TextView
                     android:id="@+id/tv_services_title"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"

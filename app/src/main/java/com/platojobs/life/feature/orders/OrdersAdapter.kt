@@ -16,12 +16,14 @@ import com.platojobs.life.core.util.Formatters
 import com.platojobs.life.databinding.ItemOrderActionBinding
 import com.platojobs.life.databinding.ItemOrderBinding
 
+data class OrderRow(val order: Order, val reviewed: Boolean)
+
 class OrdersAdapter(
     private val onClick: (Order) -> Unit,
     private val onAction: (Order, Action) -> Unit
-) : ListAdapter<Order, OrdersAdapter.VH>(diff) {
+) : ListAdapter<OrderRow, OrdersAdapter.VH>(diff) {
 
-    enum class Action { PAY, CANCEL, COMPLETE, AGAIN, DETAIL }
+    enum class Action { PAY, CANCEL, COMPLETE, AGAIN, DETAIL, REVIEW }
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): VH =
         VH(ItemOrderBinding.inflate(LayoutInflater.from(parent.context), parent, false))
@@ -32,7 +34,8 @@ class OrdersAdapter(
 
     inner class VH(private val binding: ItemOrderBinding) : RecyclerView.ViewHolder(binding.root) {
 
-        fun bind(order: Order) {
+        fun bind(row: OrderRow) {
+            val order = row.order
             val context = binding.root.context
             binding.tvMerchant.text = order.merchantName
             binding.tvStatus.setText(orderStatusText(order.status))
@@ -54,6 +57,12 @@ class OrdersAdapter(
                 OrderStatus.ONGOING -> {
                     addAction(order, Action.DETAIL, R.string.orders_detail, primary = false)
                     addAction(order, Action.COMPLETE, R.string.orders_confirm_use, primary = true)
+                }
+                OrderStatus.DONE -> {
+                    addAction(order, Action.AGAIN, R.string.orders_again, primary = false)
+                    if (!row.reviewed) {
+                        addAction(order, Action.REVIEW, R.string.orders_review, primary = true)
+                    }
                 }
                 else -> {
                     addAction(order, Action.AGAIN, R.string.orders_again, primary = false)
@@ -80,9 +89,12 @@ class OrdersAdapter(
     }
 
     companion object {
-        private val diff = object : DiffUtil.ItemCallback<Order>() {
-            override fun areItemsTheSame(oldItem: Order, newItem: Order) = oldItem.id == newItem.id
-            override fun areContentsTheSame(oldItem: Order, newItem: Order) = oldItem == newItem
+        private val diff = object : DiffUtil.ItemCallback<OrderRow>() {
+            override fun areItemsTheSame(oldItem: OrderRow, newItem: OrderRow) =
+                oldItem.order.id == newItem.order.id
+
+            override fun areContentsTheSame(oldItem: OrderRow, newItem: OrderRow) =
+                oldItem == newItem
         }
     }
 }

@@ -150,6 +150,20 @@
     <string name="order_detail_remark">备注</string>
     <string name="order_detail_remark_value">到店出示订单编号即可使用</string>
 
+    <!-- 评价 -->
+    <string name="review_title">评价 %1$s</string>
+    <string name="review_rating_hint">本次体验打几分？</string>
+    <string name="review_content_label">评价内容</string>
+    <string name="review_content_hint">说说这次体验（选填）</string>
+    <string name="review_content_tip">最多 %1$d 字</string>
+    <string name="review_submit">提交评价</string>
+    <string name="review_submitted">评价已提交</string>
+    <string name="review_only_rating">仅评分</string>
+    <string name="orders_review">去评价</string>
+    <string name="order_detail_my_review">我的评价</string>
+    <string name="merchant_reviews">用户评价</string>
+    <string name="merchant_reviews_count">用户评价（%1$d）</string>
+
     <!-- 消息 -->
     <string name="messages_title">消息中心</string>
     <string name="messages_read_all">全部已读</string>
