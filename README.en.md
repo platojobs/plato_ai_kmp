@@ -17,7 +17,7 @@ A single-module Android sample app for local life services: browse merchants, se
 | Merchant detail `MerchantDetailActivity` | Radial rating, tag flow, user reviews, service quantity stepper, coupon claiming, contact address and appointment time selection at checkout, bottom checkout bar |
 | Search `SearchActivity` | Hot keywords, search history, live merchant matching |
 | Favorites / coupons / addresses | Favorite merchants, user coupons (usable/used/expired), address CRUD and default address |
-| Settings / policy `SettingsActivity` / `PolicyActivity` | Notification and location permission status, image cache clearing, privacy policy and terms from local HTML |
+| Settings / policy `SettingsActivity` / `PolicyActivity` | Notification and location permission status, dark-mode switching, image cache clearing, privacy policy and terms from local HTML |
 
 A privacy consent dialog appears on first launch. After consent, seed data is refreshed once with `forceRefresh = true`.
 
@@ -124,7 +124,9 @@ Room database `life.db` (version 6, with `MIGRATION_1_2` through `MIGRATION_5_6`
 - `reviews`: order reviews (1-5 stars and text), keyed by `orderId`, at most one per order
 - `content_cache`: JSON cache for banners, categories, flash deals and hot keywords
 
-DataStore `life_prefs` stores the nickname, privacy consent state (`privacy_accepted`) and up to 8 search-history entries.
+DataStore `life_prefs` stores the nickname, privacy consent state (`privacy_accepted`), theme mode (`theme_mode`) and up to 8 search-history entries.
+
+Dark mode offers three options: follow system, light and dark. The Settings row shows the current option; tapping it opens a single-choice dialog that applies the change immediately and persists it to DataStore. On startup the saved mode is read synchronously before the first Activity is created and applied through `AppCompatDelegate.setDefaultNightMode`, avoiding a theme flash on cold start.
 
 Order creation writes the order and marks the coupon as used in one transaction. Canceling an unpaid order returns its coupon. The checkout dialog selects the default address, lets you switch between saved addresses or add one inline, and stores the contact name, phone and address on the order for display in order details. Pay, cancel and complete only update local state and simulate notifications; there is no real payment or backend order service.
 
@@ -198,7 +200,7 @@ Location uses the system `LocationManager`, not Google Play Services. `requestCu
 
 - `debug`: `applicationIdSuffix = ".debug"`, `versionNameSuffix = "-debug"`, OkHttp BASIC logging enabled.
 - `release`: `isMinifyEnabled = false`, `isShrinkResources = false`; `proguard-rules.pro` exists but shrinking/obfuscation is off, and no `signingConfig` is configured.
-- Theme is Material3 DayNight; dark mode follows the system (`values-night/colors.xml`). The "Dark mode" row in Settings only displays this description and has no in-app toggle.
+- Theme is Material3 DayNight, with dark colors from `values-night/colors.xml`. The "Dark mode" row in Settings switches instantly between follow system / light / dark; the choice is persisted in DataStore and applied on the next launch.
 - Room schema location is set by the KSP argument `room.schemaLocation=app/schemas`, with `room.incremental=true`.
 
 ## Known limits

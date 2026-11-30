@@ -1,10 +1,12 @@
 package com.platojobs.life.core.data
 
 import android.content.Context
+import androidx.appcompat.app.AppCompatDelegate
 import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
+import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
 import com.squareup.moshi.Moshi
@@ -15,7 +17,7 @@ import kotlinx.coroutines.flow.map
 private val Context.lifeDataStore: DataStore<Preferences> by preferencesDataStore(name = "life_prefs")
 
 /**
- * 用户本地偏好：昵称、隐私授权状态、搜索历史。使用 DataStore 替代 SharedPreferences。
+ * 用户本地偏好：昵称、隐私授权状态、搜索历史、外观模式。使用 DataStore 替代 SharedPreferences。
  */
 class ProfileRepository(
     context: Context,
@@ -37,6 +39,11 @@ class ProfileRepository(
         prefs[KEY_SEARCH_HISTORY]?.let { json ->
             runCatching { historyAdapter.fromJson(json) }.getOrNull()
         }.orEmpty()
+    }
+
+    /** 取值为 [AppCompatDelegate] 的 MODE_NIGHT_* 常量，默认跟随系统。 */
+    val themeMode: Flow<Int> = dataStore.data.map { prefs ->
+        prefs[KEY_THEME_MODE] ?: AppCompatDelegate.MODE_NIGHT_FOLLOW_SYSTEM
     }
 
     suspend fun setNickname(value: String) {
@@ -64,11 +71,16 @@ class ProfileRepository(
         dataStore.edit { it.remove(KEY_SEARCH_HISTORY) }
     }
 
+    suspend fun setThemeMode(mode: Int) {
+        dataStore.edit { it[KEY_THEME_MODE] = mode }
+    }
+
     companion object {
         const val DEFAULT_NICKNAME = "拾光旅人"
         private const val MAX_HISTORY = 8
         private val KEY_NICKNAME = stringPreferencesKey("nickname")
         private val KEY_PRIVACY_ACCEPTED = booleanPreferencesKey("privacy_accepted")
         private val KEY_SEARCH_HISTORY = stringPreferencesKey("search_history")
+        private val KEY_THEME_MODE = intPreferencesKey("theme_mode")
     }
 }

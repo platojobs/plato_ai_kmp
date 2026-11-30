@@ -17,7 +17,7 @@
 | 商家详情 `MerchantDetailActivity` | 环形评分、标签流、用户评价、服务加减购、优惠券领取、结算时选择联系地址与到店时间、底部结算栏 |
 | 搜索 `SearchActivity` | 热词、搜索历史、实时匹配商家 |
 | 收藏/优惠券/地址 | 收藏列表、用户券列表（可使用/已使用/已过期）、地址增删改与默认地址 |
-| 设置/政策 `SettingsActivity` / `PolicyActivity` | 通知与定位权限状态、图片缓存清理、隐私政策与用户协议（本地 HTML） |
+| 设置/政策 `SettingsActivity` / `PolicyActivity` | 通知与定位权限状态、深色模式切换、图片缓存清理、隐私政策与用户协议（本地 HTML） |
 
 首次启动会弹出隐私授权；同意后会以 `forceRefresh = true` 重新同步种子数据。
 
@@ -124,7 +124,9 @@ Room 数据库 `life.db`（版本 6，含 `MIGRATION_1_2` 至 `MIGRATION_5_6`）
 - `reviews`：订单评价（1~5 星与文字内容），以 `orderId` 为主键，一笔订单最多一条
 - `content_cache`：Banner、品类、限时好价、热词的 JSON 缓存
 
-DataStore `life_prefs` 保存昵称、隐私授权状态（`privacy_accepted`）和最多 8 条搜索历史。
+DataStore `life_prefs` 保存昵称、隐私授权状态（`privacy_accepted`）、外观模式（`theme_mode`）和最多 8 条搜索历史。
+
+深色模式支持「跟随系统 / 浅色 / 深色」三档：设置页对应行展示当前档位，点击弹出单选对话框后立即切换并写入 DataStore；应用启动时会在首个 Activity 创建前同步读取并调用 `AppCompatDelegate.setDefaultNightMode`，避免冷启动主题闪烁。
 
 下单时会在同一事务内写入订单并标记优惠券已使用；取消未支付订单会退回优惠券。结算弹窗默认使用默认地址，可切换已保存地址或当场新增，联系人、手机号与联系地址会写入订单并在订单详情展示。支付、取消、完成均为本地状态更新并模拟通知，没有接入真实支付或后端订单服务。
 
@@ -198,7 +200,7 @@ DataStore `life_prefs` 保存昵称、隐私授权状态（`privacy_accepted`）
 
 - `debug`：`applicationIdSuffix = ".debug"`，`versionNameSuffix = "-debug"`，附带 OkHttp BASIC 日志。
 - `release`：`isMinifyEnabled = false`、`isShrinkResources = false`，保留 `proguard-rules.pro` 但未启用混淆；未配置 `signingConfig`。
-- 主题为 Material3 DayNight，深色模式跟随系统（`values-night/colors.xml`）；设置页的「深色模式」行只展示说明，不提供应用内切换。
+- 主题为 Material3 DayNight，深色配色由 `values-night/colors.xml` 提供；设置页「深色模式」可在跟随系统/浅色/深色之间即时切换，选择会持久化到 DataStore 并在下次启动时应用。
 - Room schema 位置由 KSP 参数 `room.schemaLocation=app/schemas` 指定，`room.incremental=true`。
 
 ## 已知边界

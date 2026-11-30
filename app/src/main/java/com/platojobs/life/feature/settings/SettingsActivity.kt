@@ -8,10 +8,14 @@ import android.os.Bundle
 import android.provider.Settings
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.appcompat.app.AppCompatDelegate
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.isVisible
+import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
+import androidx.lifecycle.repeatOnLifecycle
 import coil.imageLoader
+import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.platojobs.life.BuildConfig
 import com.platojobs.life.R
 import com.platojobs.life.core.di.appContainer
@@ -24,6 +28,8 @@ import kotlinx.coroutines.launch
 class SettingsActivity : AppCompatActivity() {
 
     private lateinit var binding: ActivitySettingsBinding
+    private val container by lazy { appContainer }
+    private var themeMode = AppCompatDelegate.MODE_NIGHT_FOLLOW_SYSTEM
 
     private val notificationLauncher = registerForActivityResult(
         ActivityResultContracts.RequestPermission()
@@ -43,6 +49,7 @@ class SettingsActivity : AppCompatActivity() {
         binding.toolbarInclude.toolbar.setNavigationOnClickListener { finish() }
 
         setupRows()
+        observeThemeMode()
         updatePermissionRows()
     }
 
@@ -54,9 +61,9 @@ class SettingsActivity : AppCompatActivity() {
     private fun setupRows() {
         binding.rowDarkMode.ivIcon.setImageResource(R.drawable.ic_dark_mode)
         binding.rowDarkMode.tvTitle.setText(R.string.settings_dark_mode)
-        binding.rowDarkMode.tvValue.text = getString(R.string.settings_dark_mode_desc)
         binding.rowDarkMode.tvValue.isVisible = true
-        binding.rowDarkMode.ivArrow.isVisible = false
+        binding.rowDarkMode.ivArrow.isVisible = true
+        binding.rowDarkMode.root.setOnClickListener { showThemeModeDialog() }
 
         binding.rowNotification.ivIcon.setImageResource(R.drawable.ic_notification)
         binding.rowNotification.tvTitle.setText(R.string.settings_notification)
@@ -89,6 +96,47 @@ class SettingsActivity : AppCompatActivity() {
         binding.rowVersion.tvValue.text = BuildConfig.VERSION_NAME
         binding.rowVersion.tvValue.isVisible = true
         binding.rowVersion.ivArrow.isVisible = false
+    }
+
+    private fun observeThemeMode() {
+        lifecycleScope.launch {
+            repeatOnLifecycle(Lifecycle.State.STARTED) {
+                container.profileRepository.themeMode.collect { mode ->
+                    themeMode = mode
+                    binding.rowDarkMode.tvValue.text =
+                        getString(themeModeLabelRes(mode))
+                }
+            }
+        }
+    }
+
+    private fun showThemeModeDialog() {
+        val modes = intArrayOf(
+            AppCompatDelegate.MODE_NIGHT_FOLLOW_SYSTEM,
+            AppCompatDelegate.MODE_NIGHT_NO,
+            AppCompatDelegate.MODE_NIGHT_YES
+        )
+        val labels = modes.map { getString(themeModeLabelRes(it)) }.toTypedArray()
+        MaterialAlertDialogBuilder(this)
+            .setTitle(R.string.settings_theme_dialog_title)
+            .setSingleChoiceItems(labels, modes.indexOf(themeMode).coerceAtLeast(0)) { dialog, which ->
+                dialog.dismiss()
+                val selected = modes[which]
+                if (selected != themeMode) {
+                    lifecycleScope.launch {
+                        container.profileRepository.setThemeMode(selected)
+                        AppCompatDelegate.setDefaultNightMode(selected)
+                    }
+                }
+            }
+            .setNegativeButton(android.R.string.cancel, null)
+            .show()
+    }
+
+    private fun themeModeLabelRes(mode: Int) = when (mode) {
+        AppCompatDelegate.MODE_NIGHT_NO -> R.string.settings_theme_light
+        AppCompatDelegate.MODE_NIGHT_YES -> R.string.settings_theme_dark
+        else -> R.string.settings_theme_system
     }
 
     private fun updatePermissionRows() {

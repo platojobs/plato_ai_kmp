@@ -260,7 +260,10 @@
     <!-- 设置 / 隐私 -->
     <string name="settings_title">设置</string>
     <string name="settings_dark_mode">深色模式</string>
-    <string name="settings_dark_mode_desc">跟随系统外观设置</string>
+    <string name="settings_theme_dialog_title">深色模式</string>
+    <string name="settings_theme_system">跟随系统</string>
+    <string name="settings_theme_light">浅色</string>
+    <string name="settings_theme_dark">深色</string>
     <string name="settings_clear_cache">清除图片缓存</string>
     <string name="settings_cache_cleared">缓存已清除</string>
     <string name="settings_privacy">隐私政策</string>
