@@ -127,6 +127,9 @@
     <string name="orders_tab_canceled">已取消</string>
     <string name="orders_empty">还没有相关订单</string>
     <string name="orders_empty_hint">去首页逛逛，发现附近好店</string>
+    <string name="orders_search_hint">搜索商家、商品或订单号</string>
+    <string name="orders_no_match">没有找到相关订单</string>
+    <string name="orders_no_match_hint">换个关键词试试</string>
     <string name="orders_pay">去支付</string>
     <string name="orders_cancel">取消订单</string>
     <string name="orders_confirm_use">确认使用</string>

@@ -1,10 +1,14 @@
 package com.platojobs.life.feature.orders
 
+import android.content.Context
 import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import android.view.inputmethod.EditorInfo
+import android.view.inputmethod.InputMethodManager
 import androidx.core.view.isVisible
+import androidx.core.widget.doAfterTextChanged
 import androidx.fragment.app.viewModels
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
@@ -59,10 +63,31 @@ class OrdersFragment : BaseFragment<FragmentOrdersBinding>() {
             adapter = ordersAdapter
         }
         binding.swipeRefresh.setOnRefreshListener { viewModel.refresh() }
-        binding.emptyState.emptyTitle.setText(R.string.orders_empty)
-        binding.emptyState.emptyHint.text = getString(R.string.orders_empty_hint)
+        setupSearch()
         binding.emptyState.emptyHint.isVisible = true
         collectState()
+    }
+
+    private fun setupSearch() {
+        binding.etSearch.doAfterTextChanged { text ->
+            binding.btnClearSearch.isVisible = !text.isNullOrBlank()
+            viewModel.setQuery(text?.toString().orEmpty())
+        }
+        binding.btnClearSearch.setOnClickListener { binding.etSearch.setText("") }
+        binding.etSearch.setOnEditorActionListener { _, actionId, _ ->
+            if (actionId == EditorInfo.IME_ACTION_SEARCH) {
+                hideKeyboard()
+                true
+            } else {
+                false
+            }
+        }
+    }
+
+    private fun hideKeyboard() {
+        val manager = requireContext()
+            .getSystemService(Context.INPUT_METHOD_SERVICE) as InputMethodManager
+        manager.hideSoftInputFromWindow(binding.etSearch.windowToken, 0)
     }
 
     private fun setupTabs() {
@@ -97,6 +122,13 @@ class OrdersFragment : BaseFragment<FragmentOrdersBinding>() {
                     )
                     binding.swipeRefresh.isRefreshing = state.refreshing
                     binding.emptyState.root.isVisible = state.orders.isEmpty()
+                    val searching = state.query.isNotBlank()
+                    binding.emptyState.emptyTitle.setText(
+                        if (searching) R.string.orders_no_match else R.string.orders_empty
+                    )
+                    binding.emptyState.emptyHint.text = getString(
+                        if (searching) R.string.orders_no_match_hint else R.string.orders_empty_hint
+                    )
                     bindingTabs = true
                     val target = OrderFilter.entries.indexOf(state.filter)
                     if (binding.tabs.selectedTabPosition != target) {

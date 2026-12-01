@@ -19,9 +19,16 @@ import kotlinx.coroutines.launch
 
 enum class OrderFilter { ALL, PENDING, ONGOING, DONE, CANCELED }
 
+private fun Order.matches(keyword: String): Boolean =
+    merchantName.contains(keyword, ignoreCase = true) ||
+        id.contains(keyword, ignoreCase = true) ||
+        note.contains(keyword, ignoreCase = true) ||
+        items.any { it.name.contains(keyword, ignoreCase = true) }
+
 data class OrdersUiState(
     val orders: List<Order> = emptyList(),
     val filter: OrderFilter = OrderFilter.ALL,
+    val query: String = "",
     val refreshing: Boolean = false,
     /** 已评价过的订单编号，用于在列表中切换「去评价 / 再来一单」。 */
     val reviewedOrderIds: Set<String> = emptySet()
@@ -36,14 +43,16 @@ class OrdersViewModel(
 ) : ViewModel() {
 
     private val filter = MutableStateFlow(OrderFilter.ALL)
+    private val query = MutableStateFlow("")
     private val refreshing = MutableStateFlow(false)
 
     val state: StateFlow<OrdersUiState> = combine(
         orderRepository.observeOrders(),
         filter,
         refreshing,
-        reviewRepository.observeReviewedOrderIds()
-    ) { orders, currentFilter, isRefreshing, reviewedOrderIds ->
+        reviewRepository.observeReviewedOrderIds(),
+        query
+    ) { orders, currentFilter, isRefreshing, reviewedOrderIds, keyword ->
         val status = when (currentFilter) {
             OrderFilter.PENDING -> OrderStatus.PENDING
             OrderFilter.ONGOING -> OrderStatus.ONGOING
@@ -51,14 +60,17 @@ class OrdersViewModel(
             OrderFilter.CANCELED -> OrderStatus.CANCELED
             OrderFilter.ALL -> null
         }
+        val byStatus = when {
+            status == null -> orders
+            currentFilter == OrderFilter.CANCELED ->
+                orders.filter { it.status == status || it.status == OrderStatus.REFUNDED }
+            else -> orders.filter { it.status == status }
+        }
+        val trimmed = keyword.trim()
         OrdersUiState(
-            orders = when {
-                status == null -> orders
-                currentFilter == OrderFilter.CANCELED ->
-                    orders.filter { it.status == status || it.status == OrderStatus.REFUNDED }
-                else -> orders.filter { it.status == status }
-            },
+            orders = if (trimmed.isEmpty()) byStatus else byStatus.filter { it.matches(trimmed) },
             filter = currentFilter,
+            query = trimmed,
             refreshing = isRefreshing,
             reviewedOrderIds = reviewedOrderIds
         )
@@ -66,6 +78,10 @@ class OrdersViewModel(
 
     fun selectFilter(value: OrderFilter) {
         filter.value = value
+    }
+
+    fun setQuery(value: String) {
+        query.value = value
     }
 
     fun pay(order: Order, payMethod: String, payMethodLabel: String) {
