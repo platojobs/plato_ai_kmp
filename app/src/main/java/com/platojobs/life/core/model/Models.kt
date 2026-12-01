@@ -60,7 +60,11 @@ data class Banner(
     val subtitle: String,
     val tag: String,
     val emoji: String,
-    val style: String
+    val style: String,
+    /** 点击后搜索的关键词，留空则回退到标题。 */
+    val keyword: String = "",
+    /** 点击后直达的商家，优先级高于关键词。 */
+    val merchantId: String = ""
 )
 
 data class Category(

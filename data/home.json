@@ -7,7 +7,8 @@
       "subtitle": "精选火锅 5 折起",
       "tag": "限时活动",
       "emoji": "🍲",
-      "style": "orange"
+      "style": "orange",
+      "keyword": "火锅"
     },
     {
       "id": "b2",
@@ -15,7 +16,8 @@
       "subtitle": "静安 12 家精品咖啡",
       "tag": "新客专享",
       "emoji": "☕",
-      "style": "green"
+      "style": "green",
+      "merchantId": "m2"
     },
     {
       "id": "b3",
@@ -23,7 +25,8 @@
       "subtitle": "乐园门票立减 40 元",
       "tag": "周末精选",
       "emoji": "🎠",
-      "style": "blue"
+      "style": "blue",
+      "keyword": "亲子乐园"
     }
   ],
   "categories": [

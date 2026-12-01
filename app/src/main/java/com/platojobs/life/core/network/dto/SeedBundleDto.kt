@@ -16,7 +16,9 @@ data class BannerDto(
     val subtitle: String = "",
     val tag: String = "",
     val emoji: String = "",
-    val style: String = "orange"
+    val style: String = "orange",
+    val keyword: String = "",
+    val merchantId: String = ""
 )
 
 data class CategoryDto(

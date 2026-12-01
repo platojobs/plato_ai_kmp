@@ -54,7 +54,16 @@ class SeedRepository(
     fun observeBanners(): Flow<List<Banner>> =
         database.contentCacheDao().observe(KEY_BANNERS).map { entity ->
             parseContent(entity?.json, bannersAdapter).map {
-                Banner(it.id, it.title, it.subtitle, it.tag, it.emoji, it.style)
+                Banner(
+                    it.id,
+                    it.title,
+                    it.subtitle,
+                    it.tag,
+                    it.emoji,
+                    it.style,
+                    it.keyword,
+                    it.merchantId
+                )
             }
         }
 

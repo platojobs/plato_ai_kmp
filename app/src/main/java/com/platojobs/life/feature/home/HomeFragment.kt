@@ -74,7 +74,13 @@ class HomeFragment : BaseFragment<FragmentHomeBinding>() {
         val context = requireContext()
 
         bannerAdapter = BannerAdapter { banner ->
-            SearchActivity.start(context, banner.title.take(2))
+            when {
+                banner.merchantId.isNotBlank() ->
+                    MerchantDetailActivity.start(context, banner.merchantId)
+                banner.keyword.isNotBlank() ->
+                    SearchActivity.start(context, banner.keyword)
+                else -> SearchActivity.start(context, banner.title)
+            }
         }
         binding.homeHeader.bannerPager.adapter = bannerAdapter
 

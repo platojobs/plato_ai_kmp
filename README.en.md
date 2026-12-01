@@ -8,7 +8,7 @@ A single-module Android sample app for local life services: browse merchants, se
 
 | Screen | Actual behavior |
 | --- | --- |
-| Home `HomeFragment` | Auto-scrolling banners, 8 category entries, flash deals, merchant recommendations, pull-to-refresh, offline notice |
+| Home `HomeFragment` | Auto-scrolling banners (configurable to open a search keyword or a specific merchant), 8 category entries, flash deals, merchant recommendations, pull-to-refresh, offline notice |
 | Nearby `NearbyFragment` | Requests location permission, computes distances, sorts by default/distance/rating/sales, degrades when permission is denied |
 | Orders `OrdersFragment` | Filters all/pending payment/to be used/completed/canceled orders; a top search box filters by merchant, item, order id or note; inline actions and pull-to-refresh; paid, unused orders can request a refund; payment lets you choose WeChat Pay/Alipay/balance |
 | Order detail `OrderDetailActivity` | Status card, redemption code (QR + 6-digit number), line items, amounts and discount, contact info, appointment time, order note, payment method, status timeline; pay/cancel/complete/refund/order again/review; order again refills the previous items |
@@ -106,6 +106,7 @@ app/src/main/
   4. Everything else (privacy not accepted, first launch, or remote failure with no local data): read `assets/seed/home.json` and write it to Room.
 - The UI only observes Room/DataStore `Flow`s, so cached data remains browsable offline.
 - Current seed size: 3 banners, 8 categories, 4 flash deals, 6 hot keywords, 4 messages, 12 merchants.
+- Banners support two click targets: `merchantId` opens merchant detail, `keyword` opens search; when both are empty the title is used as the search keyword.
 - Merchant covers are not network images: `coverKey` resolves to a local `res/drawable-nodpi/` resource through Coil, with a placeholder fallback.
 - `data/home.json` at the repository root is the remotely hosted copy; `app/src/main/assets/seed/home.json` is the offline copy. Keep both in sync when editing seed data.
 - Before privacy consent, first launch uses the asset seed. After consent, `MainActivity` forces one remote refresh.
